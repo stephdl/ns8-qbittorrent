@@ -1,19 +1,29 @@
 {
-  "name": "kickstart",
+  "name": "qBittorrent",
+  "upstream_name": "qBittorrent version set automatically",
   "description": {
-    "en": "My kickstart module"
+    "en": "BitTorrent client with a web interface, a file browser for the finished downloads and mail notifications.",
+    "fr": "Client BitTorrent avec une interface web, un explorateur pour les fichiers téléchargés et des notifications par mail.",
+    "it": "Client BitTorrent con interfaccia web, un file browser per i download completati e notifiche email.",
+    "de": "BitTorrent-Client mit Weboberfläche, einem Dateibrowser für fertige Downloads und E-Mail-Benachrichtigungen.",
+    "es": "Cliente BitTorrent con interfaz web, un explorador para las descargas terminadas y notificaciones por correo.",
+    "pt": "Cliente BitTorrent com interface web, um explorador para as transferências concluídas e notificações por email.",
+    "pt_BR": "Cliente BitTorrent com interface web, um navegador de arquivos para os downloads concluídos e notificações por e-mail.",
+    "eu": "BitTorrent bezeroa web interfazearekin, amaitutako deskargetarako fitxategi arakatzailearekin eta posta bidezko jakinarazpenekin."
   },
-  "categories": [],
+  "categories": [
+    "multimedia"
+  ],
   "authors": [
     {
-      "name": "Name Surname",
-      "email": "author@yourmail.org"
+      "name": "Stephane de Labrusse",
+      "email": "stephdl@de-labrusse.fr"
     }
   ],
   "docs": {
-    "documentation_url": "https://docs.kickstart.com/",
-    "bug_url": "https://github.com/NethServer/dev",
-    "code_url": "https://github.com/author/ns8-kickstart"
+    "documentation_url": "https://github.com/stephdl/ns8-qbittorrent#readme",
+    "bug_url": "https://github.com/stephdl/ns8-qbittorrent/issues",
+    "code_url": "https://github.com/stephdl/ns8-qbittorrent"
   },
-  "source": "ghcr.io/nethserver/kickstart"
+  "source": "ghcr.io/stephdl/qbittorrent"
 }

@@ -1,5 +1,5 @@
 <!--
-  Copyright (C) 2022 Nethesis S.r.l.
+  Copyright (C) 2026 Nethesis S.r.l.
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <template>
@@ -19,20 +19,32 @@
         />
       </cv-column>
     </cv-row>
+    <cv-row v-if="isRouteMissing">
+      <cv-column>
+        <NsInlineNotification
+          kind="warning"
+          :title="$t('settings.no_route_title')"
+          :description="$t('settings.no_route_description')"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
     <cv-row>
       <cv-column>
         <cv-tile light>
           <cv-form @submit.prevent="configureModule">
-            <cv-text-input
-              :label="$t('settings.kickstart_fqdn')"
-              placeholder="kickstart.example.org"
+            <!-- web access -->
+            <h4 class="mg-bottom-md">{{ $t("settings.web_access") }}</h4>
+            <NsTextInput
+              :label="$t('settings.qbittorrent_fqdn')"
+              placeholder="torrent.example.org"
               v-model.trim="host"
               class="mg-bottom"
+              :helper-text="$t('settings.qbittorrent_fqdn_helper')"
               :invalid-message="$t(error.host)"
-              :disabled="loading.getConfiguration || loading.configureModule"
+              :disabled="stillLoading"
               ref="host"
-            >
-            </cv-text-input>
+            />
             <NsToggle
               value="letsEncrypt"
               :label="core.$t('apps_lets_encrypt.request_https_certificate')"
@@ -57,34 +69,42 @@
                 $t("settings.enabled")
               }}</template>
             </NsToggle>
-            <cv-row
+            <NsInlineNotification
               v-if="isLetsEncryptCurrentlyEnabled && !isLetsEncryptEnabled"
-            >
-              <cv-column>
-                <NsInlineNotification
-                  kind="warning"
-                  :title="
-                    core.$t('apps_lets_encrypt.lets_encrypt_disabled_warning')
-                  "
-                  :description="
-                    core.$t(
-                      'apps_lets_encrypt.lets_encrypt_disabled_warning_description',
-                      {
-                        node: this.status.node_ui_name
-                          ? this.status.node_ui_name
-                          : this.status.node,
-                      }
-                    )
-                  "
-                  :showCloseButton="false"
-                />
-              </cv-column>
-            </cv-row>
-            <cv-toggle
-              value="httpToHttps"
-              :label="$t('settings.http_to_https')"
-              v-model="isHttpToHttpsEnabled"
-              :disabled="loading.getConfiguration || loading.configureModule"
+              kind="warning"
+              :title="
+                core.$t('apps_lets_encrypt.lets_encrypt_disabled_warning')
+              "
+              :description="
+                core.$t(
+                  'apps_lets_encrypt.lets_encrypt_disabled_warning_description',
+                  {
+                    node: status.node_ui_name
+                      ? status.node_ui_name
+                      : status.node,
+                  }
+                )
+              "
+              :showCloseButton="false"
+            />
+
+            <!-- administrator -->
+            <h4 class="mg-bottom-md mg-top">
+              {{ $t("settings.admin_account") }}
+            </h4>
+            <NsInlineNotification
+              kind="info"
+              :title="$t('settings.admin_account_info_title')"
+              :description="$t('settings.admin_account_info_description')"
+              :showCloseButton="false"
+            />
+            <NsToggle
+              v-if="isAdminPasswordSet"
+              key="changeAdminPassword"
+              value="changeAdminPassword"
+              :label="$t('settings.change_admin_password')"
+              v-model="isChangePassword"
+              :disabled="stillLoading"
               class="mg-bottom"
             >
               <template slot="text-left">{{
@@ -93,61 +113,166 @@
               <template slot="text-right">{{
                 $t("settings.enabled")
               }}</template>
-            </cv-toggle>
-            <!-- advanced options -->
-            <cv-accordion ref="accordion" class="maxwidth mg-bottom">
-              <cv-accordion-item :open="toggleAccordion[0]">
-                <template slot="title">{{ $t("settings.advanced") }}</template>
-                <template slot="content"> </template>
-              </cv-accordion-item>
-            </cv-accordion>
-            <cv-row v-if="error.configureModule">
-              <cv-column>
-                <NsInlineNotification
-                  kind="error"
-                  :title="$t('action.configure-module')"
-                  :description="error.configureModule"
-                  :showCloseButton="false"
-                />
-              </cv-column>
-            </cv-row>
-            <cv-row v-if="error.getStatus">
-              <cv-column>
-                <NsInlineNotification
-                  kind="error"
-                  :title="$t('action.get-status')"
-                  :description="error.getStatus"
-                  :showCloseButton="false"
-                />
-              </cv-column>
-            </cv-row>
-            <cv-row v-if="validationErrorDetails.length">
-              <cv-column>
-                <NsInlineNotification
-                  kind="error"
-                  :title="
-                    core.$t('apps_lets_encrypt.cannot_obtain_certificate')
-                  "
-                  :showCloseButton="false"
-                >
-                  <template #description>
-                    <div class="flex flex-col gap-2">
-                      <div
-                        v-for="(detail, index) in validationErrorDetails"
-                        :key="index"
-                      >
-                        {{ detail }}
-                      </div>
-                    </div>
-                  </template>
-                </NsInlineNotification>
-              </cv-column>
-            </cv-row>
+            </NsToggle>
+            <NsPasswordInput
+              v-if="isPasswordActive"
+              key="adminPassword"
+              v-model="adminPassword"
+              :newPasswordLabel="$t('settings.admin_password')"
+              :confirmPasswordLabel="$t('settings.admin_password_confirm')"
+              :newPasswordInvalidMessage="$t(error.admin_password)"
+              :confirmPasswordInvalidMessage="$t(error.admin_password_confirm)"
+              :passwordHideLabel="core.$t('password.hide_password')"
+              :passwordShowLabel="core.$t('password.show_password')"
+              :lengthLabel="core.$t('password.long_enough')"
+              :lowercaseLabel="core.$t('password.lowercase_letter')"
+              :uppercaseLabel="core.$t('password.uppercase_letter')"
+              :numberLabel="core.$t('password.number')"
+              :symbolLabel="core.$t('password.symbol')"
+              :equalLabel="core.$t('password.equal')"
+              :focus="focusPasswordField"
+              :minLength="8"
+              :disabled="stillLoading"
+              @passwordValidation="onAdminPasswordValidation"
+              class="mg-bottom maxwidth"
+            />
+
+            <!-- torrent port -->
+            <h4 class="mg-bottom-md mg-top">
+              {{ $t("settings.network") }}
+            </h4>
+            <NsTextInput
+              type="number"
+              :label="$t('settings.torrent_port')"
+              v-model.number="torrentPort"
+              :helper-text="$t('settings.torrent_port_helper')"
+              :invalid-message="$t(error.torrent_port)"
+              :disabled="stillLoading"
+              class="mg-bottom maxwidth"
+              ref="torrent_port"
+            />
+
+            <!-- notifications -->
+            <h4 class="mg-bottom-md mg-top">
+              {{ $t("settings.notifications") }}
+            </h4>
+            <NsInlineNotification
+              v-if="!loading.getConfiguration && !isSmarthostEnabled"
+              kind="warning"
+              :title="$t('settings.smarthost_disabled_title')"
+              :description="$t('settings.smarthost_disabled_description')"
+              :actionLabel="$t('settings.go_to_smarthost')"
+              @action="goToSmarthost"
+              :showCloseButton="false"
+            />
+            <NsToggle
+              value="mailNotify"
+              :label="$t('settings.mail_notify')"
+              v-model="isMailNotifyEnabled"
+              :disabled="stillLoading"
+              class="mg-bottom"
+            >
+              <template #tooltip>
+                {{ $t("settings.mail_notify_tooltip") }}
+              </template>
+              <template slot="text-left">{{
+                $t("settings.disabled")
+              }}</template>
+              <template slot="text-right">{{
+                $t("settings.enabled")
+              }}</template>
+            </NsToggle>
+            <template v-if="isMailNotifyEnabled">
+              <NsTextInput
+                :label="$t('settings.mail_to')"
+                placeholder="admin@example.org"
+                v-model.trim="mailTo"
+                :invalid-message="$t(error.mail_to)"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="mail_to"
+              />
+              <NsTextInput
+                :label="$t('settings.mail_from')"
+                :placeholder="mailFromPlaceholder"
+                v-model.trim="mailFrom"
+                :helper-text="$t('settings.mail_from_helper')"
+                :invalid-message="$t(error.mail_from)"
+                :disabled="stillLoading"
+                class="mg-bottom maxwidth"
+                ref="mail_from"
+              />
+            </template>
+
+            <!-- backup -->
+            <h4 class="mg-bottom-md mg-top">
+              {{ $t("settings.backup") }}
+            </h4>
+            <NsToggle
+              value="backupDownloads"
+              :label="$t('settings.backup_downloads')"
+              v-model="isBackupDownloadsEnabled"
+              :disabled="stillLoading"
+              class="mg-bottom"
+            >
+              <template slot="text-left">{{
+                $t("settings.disabled")
+              }}</template>
+              <template slot="text-right">{{
+                $t("settings.enabled")
+              }}</template>
+            </NsToggle>
+            <NsInlineNotification
+              kind="info"
+              :title="
+                isBackupDownloadsEnabled
+                  ? $t('settings.backup_downloads_on_title')
+                  : $t('settings.backup_downloads_off_title')
+              "
+              :description="
+                isBackupDownloadsEnabled
+                  ? $t('settings.backup_downloads_on_description')
+                  : $t('settings.backup_downloads_off_description')
+              "
+              :showCloseButton="false"
+            />
+
+            <NsInlineNotification
+              v-if="error.configureModule"
+              kind="error"
+              :title="$t('action.configure-module')"
+              :description="error.configureModule"
+              :showCloseButton="false"
+            />
+            <NsInlineNotification
+              v-if="error.getStatus"
+              kind="error"
+              :title="$t('action.get-status')"
+              :description="error.getStatus"
+              :showCloseButton="false"
+            />
+            <NsInlineNotification
+              v-if="validationErrorDetails.length"
+              kind="error"
+              :title="core.$t('apps_lets_encrypt.cannot_obtain_certificate')"
+              :showCloseButton="false"
+            >
+              <template #description>
+                <div class="flex flex-col gap-2">
+                  <div
+                    v-for="(detail, index) in validationErrorDetails"
+                    :key="index"
+                  >
+                    {{ detail }}
+                  </div>
+                </div>
+              </template>
+            </NsInlineNotification>
             <NsButton
               kind="primary"
               :icon="Save20"
               :loading="loading.configureModule"
-              :disabled="loading.getConfiguration || loading.configureModule"
+              :disabled="stillLoading"
               >{{ $t("settings.save") }}</NsButton
             >
           </cv-form>
@@ -189,9 +314,21 @@ export default {
       validationErrorDetails: [],
       urlCheckInterval: null,
       host: "",
+      configuredHost: "",
       isLetsEncryptEnabled: false,
       isLetsEncryptCurrentlyEnabled: false,
-      isHttpToHttpsEnabled: true,
+      isRouteConfigured: true,
+      adminPassword: "",
+      isAdminPasswordSet: false,
+      isChangePassword: false,
+      adminPasswordValidation: null,
+      focusPasswordField: { element: "" },
+      torrentPort: "",
+      isSmarthostEnabled: false,
+      isMailNotifyEnabled: false,
+      mailTo: "",
+      mailFrom: "",
+      isBackupDownloadsEnabled: false,
       loading: {
         getConfiguration: false,
         configureModule: false,
@@ -200,10 +337,14 @@ export default {
       error: {
         getConfiguration: "",
         configureModule: "",
+        getStatus: "",
         host: "",
         lets_encrypt: "",
-        http2https: "",
-        getStatus: "",
+        admin_password: "",
+        admin_password_confirm: "",
+        torrent_port: "",
+        mail_to: "",
+        mail_from: "",
       },
     };
   },
@@ -215,6 +356,35 @@ export default {
         this.loading.configureModule ||
         this.loading.getStatus
       );
+    },
+    isPasswordActive() {
+      // before the configuration loads every instance looks unconfigured
+      if (this.loading.getConfiguration) {
+        return false;
+      }
+      return !this.isAdminPasswordSet || this.isChangePassword;
+    },
+    isRouteMissing() {
+      // a first configuration has no route yet: only a saved host without route means a clone
+      return (
+        !this.loading.getConfiguration &&
+        this.configuredHost &&
+        !this.isRouteConfigured
+      );
+    },
+    mailFromPlaceholder() {
+      return "noreply@" + (this.host || "torrent.example.org");
+    },
+  },
+  watch: {
+    adminPassword() {
+      this.error.admin_password = "";
+      this.error.admin_password_confirm = "";
+    },
+    isChangePassword() {
+      this.adminPassword = "";
+      this.error.admin_password = "";
+      this.error.admin_password_confirm = "";
     },
   },
   created() {
@@ -235,17 +405,21 @@ export default {
     goToCertificates() {
       this.core.$router.push("/settings/tls-certificates");
     },
+    goToSmarthost() {
+      this.core.$router.push("/settings/smarthost");
+    },
+    onAdminPasswordValidation(validation) {
+      this.adminPasswordValidation = validation;
+    },
     async getStatus() {
       this.loading.getStatus = true;
       this.error.getStatus = "";
       const taskAction = "get-status";
       const eventId = this.getUuid();
-      // register to task error
       this.core.$root.$once(
         `${taskAction}-aborted-${eventId}`,
         this.getStatusAborted
       );
-      // register to task completion
       this.core.$root.$once(
         `${taskAction}-completed-${eventId}`,
         this.getStatusCompleted
@@ -282,19 +456,14 @@ export default {
       this.error.getConfiguration = "";
       const taskAction = "get-configuration";
       const eventId = this.getUuid();
-
-      // register to task error
       this.core.$root.$once(
         `${taskAction}-aborted-${eventId}`,
         this.getConfigurationAborted
       );
-
-      // register to task completion
       this.core.$root.$once(
         `${taskAction}-completed-${eventId}`,
         this.getConfigurationCompleted
       );
-
       const res = await to(
         this.createModuleTaskForApp(this.instanceName, {
           action: taskAction,
@@ -306,7 +475,6 @@ export default {
         })
       );
       const err = res[0];
-
       if (err) {
         console.error(`error creating task ${taskAction}`, err);
         this.error.getConfiguration = this.getErrorMessage(err);
@@ -322,10 +490,19 @@ export default {
     getConfigurationCompleted(taskContext, taskResult) {
       const config = taskResult.output;
       this.host = config.host;
+      this.configuredHost = config.host;
       this.isLetsEncryptEnabled = config.lets_encrypt;
       this.isLetsEncryptCurrentlyEnabled = config.lets_encrypt;
-      this.isHttpToHttpsEnabled = config.http2https;
-
+      this.isRouteConfigured = config.route_configured;
+      this.isAdminPasswordSet = config.admin_password_set;
+      this.torrentPort = config.torrent_port;
+      this.isSmarthostEnabled = config.smarthost_enabled;
+      this.isMailNotifyEnabled = config.mail_notify;
+      this.mailTo = config.mail_to;
+      this.mailFrom = config.mail_from;
+      this.isBackupDownloadsEnabled = config.backup_downloads;
+      this.isChangePassword = false;
+      this.adminPassword = "";
       this.loading.getConfiguration = false;
       this.focusElement("host");
     },
@@ -333,13 +510,45 @@ export default {
       this.clearErrors(this);
       this.validationErrorDetails = [];
       let isValidationOk = true;
-      if (!this.host) {
-        this.error.host = "common.required";
 
-        if (isValidationOk) {
-          this.focusElement("host");
+      const fail = (field, message, focus = true) => {
+        this.error[field] = message;
+        if (isValidationOk && focus) {
+          this.focusElement(field);
         }
         isValidationOk = false;
+      };
+
+      if (!this.host) {
+        fail("host", "common.required");
+      }
+      if (this.isPasswordActive) {
+        const v = this.adminPasswordValidation;
+        const isStrong =
+          v &&
+          v.isLengthOk &&
+          v.isLowercaseOk &&
+          v.isUppercaseOk &&
+          v.isNumberOk &&
+          v.isSymbolOk;
+        if (!isStrong) {
+          fail("admin_password", "settings.admin_password_too_weak", false);
+          this.focusPasswordField = { element: "newPassword" };
+        } else if (!v.isEqualOk) {
+          fail(
+            "admin_password_confirm",
+            "settings.admin_password_mismatch",
+            false
+          );
+          this.focusPasswordField = { element: "confirmPassword" };
+        }
+      }
+      const port = Number(this.torrentPort);
+      if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+        fail("torrent_port", "settings.torrent_port_invalid");
+      }
+      if (this.isMailNotifyEnabled && !this.mailTo) {
+        fail("mail_to", "common.required");
       }
       return isValidationOk;
     },
@@ -349,57 +558,60 @@ export default {
       for (const validationError of validationErrors) {
         const param = validationError.parameter;
         if (validationError.details) {
-          // show inline error notification with details
           this.validationErrorDetails = validationError.details
             .split("\n")
             .filter((detail) => detail.trim() !== "");
         } else {
-          // set i18n error message
           this.error[param] = this.$t("settings." + validationError.error);
           if (!focusAlreadySet) {
-            this.focusElement(param);
+            if (param === "admin_password") {
+              this.focusPasswordField = { element: "newPassword" };
+            } else {
+              this.focusElement(param);
+            }
             focusAlreadySet = true;
           }
         }
       }
     },
     async configureModule() {
-      this.error.test_imap = false;
-      this.error.test_smtp = false;
-      const isValidationOk = this.validateConfigureModule();
-      if (!isValidationOk) {
+      if (!this.validateConfigureModule()) {
         return;
       }
 
       this.loading.configureModule = true;
       const taskAction = "configure-module";
       const eventId = this.getUuid();
-
-      // register to task error
       this.core.$root.$once(
         `${taskAction}-aborted-${eventId}`,
         this.configureModuleAborted
       );
-
-      // register to task validation
       this.core.$root.$once(
         `${taskAction}-validation-failed-${eventId}`,
         this.configureModuleValidationFailed
       );
-
-      // register to task completion
       this.core.$root.$once(
         `${taskAction}-completed-${eventId}`,
         this.configureModuleCompleted
       );
+
+      const data = {
+        host: this.host,
+        lets_encrypt: this.isLetsEncryptEnabled,
+        torrent_port: Number(this.torrentPort),
+        mail_notify: this.isMailNotifyEnabled,
+        mail_to: this.isMailNotifyEnabled ? this.mailTo : "",
+        mail_from: this.isMailNotifyEnabled ? this.mailFrom : "",
+        backup_downloads: this.isBackupDownloadsEnabled,
+      };
+      if (this.isPasswordActive) {
+        data.admin_password = this.adminPassword;
+      }
+
       const res = await to(
         this.createModuleTaskForApp(this.instanceName, {
           action: taskAction,
-          data: {
-            host: this.host,
-            lets_encrypt: this.isLetsEncryptEnabled,
-            http2https: this.isHttpToHttpsEnabled,
-          },
+          data,
           extra: {
             title: this.$t("settings.instance_configuration", {
               instance: this.instanceName,
@@ -410,7 +622,6 @@ export default {
         })
       );
       const err = res[0];
-
       if (err) {
         console.error(`error creating task ${taskAction}`, err);
         this.error.configureModule = this.getErrorMessage(err);
@@ -425,8 +636,6 @@ export default {
     },
     configureModuleCompleted() {
       this.loading.configureModule = false;
-
-      // reload configuration
       this.getConfiguration();
     },
   },
@@ -437,6 +646,14 @@ export default {
 @import "../styles/carbon-utils";
 .mg-bottom {
   margin-bottom: $spacing-06;
+}
+
+.mg-bottom-md {
+  margin-bottom: $spacing-05;
+}
+
+.mg-top {
+  margin-top: $spacing-07;
 }
 
 .maxwidth {
