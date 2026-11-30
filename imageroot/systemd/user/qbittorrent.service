@@ -14,6 +14,10 @@ EnvironmentFile=%S/state/environment
 Restart=always
 TimeoutStopSec=70
 ExecStartPre=/bin/rm -f %t/qbittorrent.pid %t/qbittorrent.pod-id
+# Three containers mount the downloads: give the top directory to qBittorrent's uid
+# whichever mounts it first. Not recursive, so existing files keep their owner.
+ExecStartPre=/usr/bin/podman volume create --ignore downloads
+ExecStartPre=/bin/sh -c 'podman unshare chown 1000:1000 "$(podman volume inspect downloads --format "{{.Mountpoint}}")"'
 # The WebUI listens on the same port inside and outside the pod: qBittorrent
 # rejects a Host header whose port differs from its own, as on the /files auth check
 ExecStartPre=/usr/bin/podman pod create --infra-conmon-pidfile %t/qbittorrent.pid \
