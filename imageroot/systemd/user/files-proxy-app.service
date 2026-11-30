@@ -11,6 +11,7 @@ After=qbittorrent.service qbittorrent-app.service dufs-app.service
 [Service]
 Environment=PODMAN_SYSTEMD_UNIT=%n
 EnvironmentFile=%S/state/environment
+EnvironmentFile=-%t/qbittorrent-ports.env
 Restart=always
 TimeoutStopSec=70
 ExecStartPre=/bin/rm -f %t/files-proxy-app.pid %t/files-proxy-app.ctr-id

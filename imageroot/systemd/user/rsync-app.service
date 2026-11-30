@@ -11,6 +11,7 @@ After=qbittorrent.service qbittorrent-app.service
 [Service]
 Environment=PODMAN_SYSTEMD_UNIT=%n
 EnvironmentFile=%S/state/environment
+EnvironmentFile=-%t/qbittorrent-ports.env
 Restart=always
 TimeoutStopSec=70
 ExecStartPre=/bin/rm -f %t/rsync-app.pid %t/rsync-app.ctr-id

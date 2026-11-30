@@ -9,11 +9,5 @@ import os
 
 import agent
 
-# The core gives four TCP ports: WebUI, file browser, default torrent port and rsync over SSH
-webui_port, files_port, torrent_port, ssh_port = os.environ["TCP_PORTS"].split(",")[:4]
-agent.set_env("WEBUI_PORT", webui_port)
-agent.set_env("FILES_PORT", files_port)
-agent.set_env("TORRENT_PORT", torrent_port)
-agent.set_env("SSH_PORT", ssh_port)
 agent.set_env("MAIL_NOTIFY", "False")
 agent.set_env("BACKUP_DOWNLOADS", "False")

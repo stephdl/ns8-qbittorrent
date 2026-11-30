@@ -11,6 +11,9 @@ import agent
 
 # The password hash came back with state/secrets. The torrent port stays the one
 # the core gave this instance: the source one may be taken on this node.
+# The source port of the user is taken on this node: fall back to the one of the core
+agent.unset_env("TORRENT_PORT")
+
 retval = agent.tasks.run(agent_id=os.environ["AGENT_ID"], action="configure-module", data={
     "host": os.environ["TRAEFIK_HOST"],
     "lets_encrypt": os.getenv("TRAEFIK_LETS_ENCRYPT") == "True",

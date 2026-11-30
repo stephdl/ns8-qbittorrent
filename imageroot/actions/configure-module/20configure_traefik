@@ -10,6 +10,7 @@ import os
 import sys
 
 import agent
+import qbittorrent_module as qm
 
 data = json.load(sys.stdin)
 module_id = os.environ["MODULE_ID"]
@@ -22,9 +23,9 @@ common = {
 }
 
 agent.set_route({**common, "instance": module_id,
-                 "url": f"http://127.0.0.1:{os.environ['WEBUI_PORT']}"})
+                 "url": f"http://127.0.0.1:{qm.ports()['webui']}"})
 
 # The file browser has no login: nginx in the pod checks the qBittorrent session
 agent.set_route({**common, "instance": f"{module_id}-files",
-                 "url": f"http://127.0.0.1:{os.environ['FILES_PORT']}",
+                 "url": f"http://127.0.0.1:{qm.ports()['files']}",
                  "path": "/files"})

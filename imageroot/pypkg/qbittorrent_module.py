@@ -42,6 +42,22 @@ def webui_password_set():
     return os.path.exists(WEBUI_SECRET)
 
 
+def ports():
+    """Split TCP_PORTS of the core. A torrent port set by the user replaces the default one."""
+    webui, files, torrent, ssh = (int(p) for p in os.environ["TCP_PORTS"].split(",")[:4])
+    return {"webui": webui, "files": files, "ssh": ssh,
+            "torrent": int(os.environ.get("TORRENT_PORT") or torrent)}
+
+
+def write_ports_env(path):
+    """Ports for the systemd units, in a runtime file: they come from the core at each start."""
+    p = ports()
+    with open(path + ".tmp", "w") as fp:
+        fp.write(f"WEBUI_PORT={p['webui']}\nFILES_PORT={p['files']}\n"
+                 f"TORRENT_PORT={p['torrent']}\nSSH_PORT={p['ssh']}\n")
+    os.replace(path + ".tmp", path)
+
+
 def ports_of_other_modules(rdb, module_id, node_id):
     """Map each TCP or UDP port that another module of this node holds to that module."""
     taken = {}

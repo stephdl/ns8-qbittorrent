@@ -20,8 +20,13 @@ agent.set_env("MAIL_NOTIFY", data.get("mail_notify", False))
 agent.set_env("MAIL_TO", data.get("mail_to", ""))
 agent.set_env("MAIL_FROM", data.get("mail_from", ""))
 agent.set_env("BACKUP_DOWNLOADS", data.get("backup_downloads", False))
+# Only a port the user picked is kept: the default one comes from TCP_PORTS
 if data.get("torrent_port"):
-    agent.set_env("TORRENT_PORT", data["torrent_port"])
+    default_torrent = int(os.environ["TCP_PORTS"].split(",")[2])
+    if data["torrent_port"] == default_torrent:
+        agent.unset_env("TORRENT_PORT")
+    else:
+        agent.set_env("TORRENT_PORT", data["torrent_port"])
 
 if data.get("admin_password"):
     qm.write_webui_password(data["admin_password"])
@@ -33,7 +38,7 @@ if "ssh_authorized_keys" in data:
     qm.write_ssh_keys(data["ssh_authorized_keys"])
 
 # Peers must reach the torrent port from the Internet, in TCP and UDP. SSH serves rsync.
-port = data.get("torrent_port") or os.environ["TORRENT_PORT"]
-ssh_port = os.environ["SSH_PORT"]
+port = data.get("torrent_port") or qm.ports()["torrent"]
+ssh_port = qm.ports()["ssh"]
 agent.assert_exp(agent.add_public_service(os.environ["MODULE_ID"],
                                           [f"{port}/tcp", f"{port}/udp", f"{ssh_port}/tcp"], replace_ports=True))

@@ -14,6 +14,8 @@ import os
 import subprocess
 import sys
 
+import qbittorrent_module as qm
+
 CONF = "/config/qBittorrent/config/qBittorrent.conf"
 IMAGE = os.environ["QBITTORRENT_NOX_IMAGE"]
 # pasta maps the node loopback to this address inside the pod
@@ -60,8 +62,8 @@ def main():
         conf.set(section, key, value)
 
     host = os.environ["TRAEFIK_HOST"]
-    webui_port = os.environ["WEBUI_PORT"]
-    torrent_port = os.environ["TORRENT_PORT"]
+    webui_port = str(qm.ports()["webui"])
+    torrent_port = str(qm.ports()["torrent"])
 
     put("LegalNotice", "Accepted", "true")
     put("BitTorrent", "Session\\DefaultSavePath", "/downloads")
