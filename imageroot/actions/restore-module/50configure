@@ -13,7 +13,7 @@ import agent
 # the core gave this instance: the source one may be taken on this node.
 retval = agent.tasks.run(agent_id=os.environ["AGENT_ID"], action="configure-module", data={
     "host": os.environ["TRAEFIK_HOST"],
-    "lets_encrypt": False,
+    "lets_encrypt": os.getenv("TRAEFIK_LETS_ENCRYPT") == "True",
     "mail_notify": os.getenv("MAIL_NOTIFY") == "True",
     "mail_to": os.getenv("MAIL_TO", ""),
     "mail_from": os.getenv("MAIL_FROM", ""),
