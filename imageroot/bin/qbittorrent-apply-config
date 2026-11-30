@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+# Write the NS8 settings into qBittorrent.conf while qBittorrent is stopped.
+# qBittorrent rewrites the whole file on exit, so a change made while it runs is lost.
+
+import configparser
+import io
+import os
+import subprocess
+import sys
+
+CONF = "/config/qBittorrent/config/qBittorrent.conf"
+IMAGE = os.environ["QBITTORRENT_NOX_IMAGE"]
+# From the rootless pod, the node loopback is the slirp4netns gateway
+NODE_FROM_POD = "10.0.2.2"
+SMTP_ENCRYPTION = {"starttls": "STARTTLS", "tls": "SMTPS"}
+
+
+def volume_shell(script, stdin=None):
+    # The volume files belong to the container user: edit them from a throwaway container
+    return subprocess.run(
+        ["podman", "run", "--rm", "-i", "--network=none", "--entrypoint=/bin/sh",
+         "--volume=qbittorrent-config:/config:z", "--user=1000:1000", IMAGE, "-c", script],
+        input=stdin, capture_output=True, text=True, check=True).stdout
+
+
+def read_env_file(path):
+    values = {}
+    try:
+        with open(path) as fp:
+            for line in fp:
+                key, sep, value = line.rstrip("\n").partition("=")
+                if sep:
+                    values[key] = value
+    except FileNotFoundError:
+        pass
+    return values
+
+
+def main():
+    conf = configparser.RawConfigParser(strict=False, interpolation=None, delimiters=("=",))
+    conf.optionxform = str
+    conf.read_string(volume_shell(f"cat '{CONF}' 2>/dev/null || true"))
+
+    def put(section, key, value):
+        if not conf.has_section(section):
+            conf.add_section(section)
+        conf.set(section, key, value)
+
+    host = os.environ["TRAEFIK_HOST"]
+    webui_port = os.environ["WEBUI_PORT"]
+    torrent_port = os.environ["TORRENT_PORT"]
+
+    put("LegalNotice", "Accepted", "true")
+    put("BitTorrent", "Session\\DefaultSavePath", "/downloads")
+    put("BitTorrent", "Session\\TempPath", "/downloads/temp")
+    put("BitTorrent", "Session\\TempPathEnabled", "true")
+    put("BitTorrent", "Session\\Port", torrent_port)
+    put("Network", "PortForwardingEnabled", "false")
+    put("WebUI", "Port", webui_port)
+    put("WebUI", "Username", "admin")
+    put("WebUI", "UseUPnP", "false")
+    put("WebUI", "ReverseProxySupportEnabled", "true")
+    put("WebUI", "TrustedReverseProxiesList", NODE_FROM_POD)
+    put("WebUI", "HostHeaderValidation", "true")
+    # 127.0.0.1 is the Host header Traefik sends on the /files auth check.
+    # Quoted: Qt reads an unquoted ";" as the start of a comment.
+    put("WebUI", "ServerDomains", f'"{host};127.0.0.1"')
+    put("WebUI", "SecureCookie", "true")
+    put("WebUI", "CSRFProtection", "true")
+    put("WebUI", "ClickjackingProtection", "true")
+    put("WebUI", "LocalHostAuth", "true")
+    put("WebUI", "AuthSubnetWhitelistEnabled", "false")
+
+    password_hash = read_env_file("secrets/webui.env").get("WEBUI_PASSWORD_PBKDF2")
+    if password_hash:
+        put("WebUI", "Password_PBKDF2", f'"@ByteArray({password_hash})"')
+
+    smtp = read_env_file("smarthost.env")
+    mail_on = os.environ.get("MAIL_NOTIFY") == "True" and smtp.get("SMTP_ENABLED") == "1"
+    put("Preferences", "MailNotification\\enabled", "true" if mail_on else "false")
+    if mail_on:
+        smtp_host = smtp.get("SMTP_HOST", "")
+        if smtp_host in ("127.0.0.1", "localhost", "::1"):
+            smtp_host = NODE_FROM_POD
+        put("Preferences", "MailNotification\\smtp_server", f"{smtp_host}:{smtp.get('SMTP_PORT', '25')}")
+        put("Preferences", "MailNotification\\SMTPEncryptionType",
+            SMTP_ENCRYPTION.get(smtp.get("SMTP_ENCRYPTION", ""), "None"))
+        put("Preferences", "MailNotification\\req_auth", "true" if smtp.get("SMTP_USERNAME") else "false")
+        put("Preferences", "MailNotification\\username", smtp.get("SMTP_USERNAME", ""))
+        put("Preferences", "MailNotification\\password", smtp.get("SMTP_PASSWORD", ""))
+        put("Preferences", "MailNotification\\sender", os.environ.get("MAIL_FROM") or f"noreply@{host}")
+        put("Preferences", "MailNotification\\email", os.environ.get("MAIL_TO", ""))
+    else:
+        # Do not leave an old smarthost password in the file
+        for key in ("smtp_server", "username", "password"):
+            put("Preferences", f"MailNotification\\{key}", "")
+
+    out = io.StringIO()
+    conf.write(out, space_around_delimiters=False)
+    volume_shell(f"mkdir -p '{os.path.dirname(CONF)}' && umask 077 && cat > '{CONF}.ns8' && mv '{CONF}.ns8' '{CONF}'",
+                 stdin=out.getvalue())
+
+
+try:
+    main()
+except subprocess.CalledProcessError as ex:
+    print(f"qbittorrent-apply-config: {ex.stderr.strip()}", file=sys.stderr)
+    sys.exit(1)

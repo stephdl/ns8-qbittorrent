@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import os
+
+import agent
+
+# The password hash came back with state/secrets. The torrent port stays the one
+# the core gave this instance: the source one may be taken on this node.
+retval = agent.tasks.run(agent_id=os.environ["AGENT_ID"], action="configure-module", data={
+    "host": os.environ["TRAEFIK_HOST"],
+    "lets_encrypt": False,
+    "mail_notify": os.getenv("MAIL_NOTIFY") == "True",
+    "mail_to": os.getenv("MAIL_TO", ""),
+    "mail_from": os.getenv("MAIL_FROM", ""),
+    "backup_downloads": os.getenv("BACKUP_DOWNLOADS") == "True",
+})
+agent.assert_exp(retval["exit_code"] == 0, "The configure-module subtask failed!")

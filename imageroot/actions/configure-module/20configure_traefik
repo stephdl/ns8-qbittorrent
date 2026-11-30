@@ -1,1 +1,31 @@
-# Placeholder, see bug NethServer/dev#7058
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import json
+import os
+import sys
+
+import agent
+
+data = json.load(sys.stdin)
+module_id = os.environ["MODULE_ID"]
+common = {
+    "host": data["host"],
+    "http2https": True,
+    "lets_encrypt": data.get("lets_encrypt", False),
+    "lets_encrypt_check": True,
+    "lets_encrypt_cleanup": True,
+}
+
+agent.set_route({**common, "instance": module_id,
+                 "url": f"http://127.0.0.1:{os.environ['WEBUI_PORT']}"})
+
+# The file browser has no login: Traefik asks qBittorrent if the session cookie is valid
+agent.set_route({**common, "instance": f"{module_id}-files",
+                 "url": f"http://127.0.0.1:{os.environ['FILES_PORT']}",
+                 "path": "/files",
+                 "forward_auth": {"address": f"http://127.0.0.1:{os.environ['WEBUI_PORT']}/api/v2/app/version"}})

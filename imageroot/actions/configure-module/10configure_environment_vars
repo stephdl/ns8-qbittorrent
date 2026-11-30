@@ -1,37 +1,33 @@
 #!/usr/bin/env python3
 
 #
-# Copyright (C) 2022 Nethesis S.r.l.
+# Copyright (C) 2026 Nethesis S.r.l.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
 import json
+import os
 import sys
+
 import agent
+import qbittorrent_module as qm
 
-# Try to parse the stdin as JSON.
-# If parsing fails, output everything to stderr
 data = json.load(sys.stdin)
-host = data["host"]
-h2hs = data.get("http2https", True)
-agent.set_env("TRAEFIK_HOST", host)
-agent.set_env("TRAEFIK_HTTP2HTTPS", h2hs)
 
-#This is specific to you module, so you need to change it accordingly.
-# we read a json stdin {"vars1":true, "var2":"foo", "vars3": 3} and we writ it to .config/state/environment
-# Upper case to set environment variable and minor case to read from stdin
+agent.set_env("TRAEFIK_HOST", data["host"])
+agent.set_env("TRAEFIK_LETS_ENCRYPT", data.get("lets_encrypt", False))
+agent.set_env("MAIL_NOTIFY", data.get("mail_notify", False))
+agent.set_env("MAIL_TO", data.get("mail_to", ""))
+agent.set_env("MAIL_FROM", data.get("mail_from", ""))
+agent.set_env("BACKUP_DOWNLOADS", data.get("backup_downloads", False))
+if data.get("torrent_port"):
+    agent.set_env("TORRENT_PORT", data["torrent_port"])
 
-# this values must exists in the json stdin
-# agent.set_env("MAIL_SERVER", data["mail_server"])
-# agent.set_env("LDAP_DOMAIN", data["ldap_domain"])
+if data.get("admin_password"):
+    qm.write_webui_password(data["admin_password"])
 
-# you can add default values for the following variables
-# agent.set_env("MAIL_DOMAIN",data.get("mail_domain",""))
-# agent.set_env("WOWORKERSCOUNT",data.get("workers_count",3))
-# agent.set_env("AUXILIARYACCOUNT",data.get("auxiliary_account",True))
-# agent.set_env("ACTIVESYNC",data.get("activesync",False))
+qm.write_state_exclude(data.get("backup_downloads", False))
 
-
-# Make sure everything is saved inside the environment file
-# just before starting systemd unit
-#agent.dump_env()
+# Peers must reach the torrent port from the Internet, in TCP and UDP
+port = data.get("torrent_port") or os.environ["TORRENT_PORT"]
+agent.assert_exp(agent.add_public_service(os.environ["MODULE_ID"], [f"{port}/tcp", f"{port}/udp"], replace_ports=True))

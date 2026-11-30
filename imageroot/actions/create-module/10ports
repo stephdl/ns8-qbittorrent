@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import os
+
+import agent
+
+# The core gives three TCP ports: WebUI, file browser and the default torrent port
+webui_port, files_port, torrent_port = os.environ["TCP_PORTS"].split(",")[:3]
+agent.set_env("WEBUI_PORT", webui_port)
+agent.set_env("FILES_PORT", files_port)
+agent.set_env("TORRENT_PORT", torrent_port)
+agent.set_env("MAIL_NOTIFY", "False")
+agent.set_env("BACKUP_DOWNLOADS", "False")

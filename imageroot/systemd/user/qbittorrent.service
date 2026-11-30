@@ -1,0 +1,36 @@
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+[Unit]
+Description=Podman qbittorrent.service
+Requires=qbittorrent-app.service filebrowser-app.service
+Before=qbittorrent-app.service filebrowser-app.service
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=%S/state/environment
+Restart=always
+TimeoutStopSec=70
+ExecStartPre=/bin/rm -f %t/qbittorrent.pid %t/qbittorrent.pod-id
+# The WebUI listens on the same port inside and outside the pod: qBittorrent
+# rejects a Host header whose port differs from its own, as on the /files auth check
+ExecStartPre=/usr/bin/podman pod create --infra-conmon-pidfile %t/qbittorrent.pid \
+    --pod-id-file %t/qbittorrent.pod-id \
+    --name qbittorrent \
+    --hostname ${TRAEFIK_HOST} \
+    --network=slirp4netns:allow_host_loopback=true,port_handler=slirp4netns \
+    --publish 127.0.0.1:${WEBUI_PORT}:${WEBUI_PORT} \
+    --publish 127.0.0.1:${FILES_PORT}:${FILES_PORT} \
+    --publish ${TORRENT_PORT}:${TORRENT_PORT}/tcp \
+    --publish ${TORRENT_PORT}:${TORRENT_PORT}/udp \
+    --replace
+ExecStart=/usr/bin/podman pod start --pod-id-file %t/qbittorrent.pod-id
+ExecStop=/usr/bin/podman pod stop --ignore --pod-id-file %t/qbittorrent.pod-id -t 10
+ExecStopPost=/usr/bin/podman pod rm --ignore -f --pod-id-file %t/qbittorrent.pod-id
+PIDFile=%t/qbittorrent.pid
+Type=forking
+
+[Install]
+WantedBy=default.target
