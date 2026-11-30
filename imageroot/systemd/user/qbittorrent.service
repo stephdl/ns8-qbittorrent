@@ -20,7 +20,7 @@ ExecStartPre=/usr/bin/podman pod create --infra-conmon-pidfile %t/qbittorrent.pi
     --pod-id-file %t/qbittorrent.pod-id \
     --name qbittorrent \
     --hostname ${TRAEFIK_HOST} \
-    --network=slirp4netns:allow_host_loopback=true,port_handler=slirp4netns \
+    --network=pasta:--map-host-loopback,10.0.2.2 \
     --publish 127.0.0.1:${WEBUI_PORT}:${WEBUI_PORT} \
     --publish 127.0.0.1:${FILES_PORT}:${FILES_PORT} \
     --publish ${TORRENT_PORT}:${TORRENT_PORT}/tcp \

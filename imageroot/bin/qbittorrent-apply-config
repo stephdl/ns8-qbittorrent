@@ -16,7 +16,7 @@ import sys
 
 CONF = "/config/qBittorrent/config/qBittorrent.conf"
 IMAGE = os.environ["QBITTORRENT_NOX_IMAGE"]
-# From the rootless pod, the node loopback is the slirp4netns gateway
+# pasta maps the node loopback to this address inside the pod
 NODE_FROM_POD = "10.0.2.2"
 SMTP_ENCRYPTION = {"starttls": "STARTTLS", "tls": "SMTPS"}
 
@@ -40,6 +40,13 @@ def read_env_file(path):
     except FileNotFoundError:
         pass
     return values
+
+
+def node_addresses():
+    # pasta keeps the source address: Traefik reaches the pod from one of the node addresses
+    out = subprocess.run(["ip", "-o", "addr", "show", "scope", "global"],
+                         capture_output=True, text=True, check=True).stdout
+    return sorted({line.split()[3].split("/")[0] for line in out.splitlines()})
 
 
 def main():
@@ -66,7 +73,7 @@ def main():
     put("WebUI", "Username", "admin")
     put("WebUI", "UseUPnP", "false")
     put("WebUI", "ReverseProxySupportEnabled", "true")
-    put("WebUI", "TrustedReverseProxiesList", NODE_FROM_POD)
+    put("WebUI", "TrustedReverseProxiesList", ";".join(node_addresses()))
     put("WebUI", "HostHeaderValidation", "true")
     # 127.0.0.1 is the Host header Traefik sends on the /files auth check.
     # Quoted: Qt reads an unquoted ";" as the start of a comment.
