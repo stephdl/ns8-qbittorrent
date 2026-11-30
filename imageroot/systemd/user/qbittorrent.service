@@ -11,13 +11,15 @@ Before=qbittorrent-app.service dufs-app.service files-proxy-app.service rsync-ap
 [Service]
 Environment=PODMAN_SYSTEMD_UNIT=%n
 EnvironmentFile=%S/state/environment
+EnvironmentFile=-%t/qbittorrent-ports.env
 Restart=always
 TimeoutStopSec=70
 ExecStartPre=/bin/rm -f %t/qbittorrent.pid %t/qbittorrent.pod-id
-# Three containers mount the downloads: give the top directory to qBittorrent's uid
-# whichever mounts it first. Not recursive, so existing files keep their owner.
+ExecStartPre=runagent write-ports-env %t/qbittorrent-ports.env
 ExecStartPre=/usr/bin/podman volume create --ignore downloads
-ExecStartPre=/bin/sh -c 'podman unshare chown 1000:1000 "$(podman volume inspect downloads --format "{{.Mountpoint}}")"'
+# podman gives an empty volume the owner of the mount point at each mount, root here.
+# The temp directory of qBittorrent makes it non-empty, so the owner stays.
+ExecStartPre=/usr/bin/podman unshare sh -c 'd="$(podman volume inspect downloads --format "{{.Mountpoint}}")" && chown 1000:1000 "$d" && install -d -o 1000 -g 1000 "$d/temp"'
 # The WebUI listens on the same port inside and outside the pod: qBittorrent
 # rejects a Host header whose port differs from its own, as on the /files auth check
 ExecStartPre=/usr/bin/podman pod create --infra-conmon-pidfile %t/qbittorrent.pid \
