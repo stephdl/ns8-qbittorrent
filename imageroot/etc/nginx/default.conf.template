@@ -1,0 +1,32 @@
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+server {
+    listen ${FILES_PORT};
+    # A relative Location keeps the browser on the Traefik host, not on this port
+    absolute_redirect off;
+
+    location /files {
+        auth_request /_session;
+        # Downloads can be large: stream them instead of buffering on disk
+        proxy_buffering off;
+        proxy_pass http://127.0.0.1:${FILEBROWSER_PORT};
+        proxy_set_header Host $host;
+    }
+
+    # Only the cookie reaches qBittorrent: the Referer, Origin and Sec-Fetch-* of
+    # a link from cluster-admin make its CSRF check reject a valid session
+    location = /_session {
+        internal;
+        proxy_pass http://127.0.0.1:${WEBUI_PORT}/api/v2/app/version;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_set_header Host 127.0.0.1:${WEBUI_PORT};
+        proxy_set_header Cookie $http_cookie;
+    }
+
+    error_page 401 403 = @login;
+    location @login {
+        return 302 /;
+    }
+}

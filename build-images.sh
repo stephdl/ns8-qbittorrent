@@ -19,6 +19,7 @@ reponame="qbittorrent"
 corepack_version=0.36.0
 qbittorrent_image="docker.io/qbittorrentofficial/qbittorrent-nox:5.3.1-1"
 filebrowser_image="docker.io/filebrowser/filebrowser:v2.63.23"
+nginx_image="docker.io/library/nginx:1.30.8-alpine"
 
 # Show the qBittorrent version in the About page, restore the template on exit
 metadata_file="ui/public/metadata.json"
@@ -61,7 +62,7 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.rootfull=0" \
     --label="org.nethserver.min-core=3.20.1" \
     --label="org.nethserver.volumes=downloads" \
-    --label="org.nethserver.images=${qbittorrent_image} ${filebrowser_image}" \
+    --label="org.nethserver.images=${qbittorrent_image} ${filebrowser_image} ${nginx_image}" \
     "${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"

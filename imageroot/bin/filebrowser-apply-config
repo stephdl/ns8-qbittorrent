@@ -24,7 +24,7 @@ if ! fb config cat >/dev/null 2>&1; then
     fb config init >/dev/null
 fi
 
-fb config set --auth.method=noauth --baseURL=/files --address=0.0.0.0 --port="${FILES_PORT}" \
+fb config set --auth.method=noauth --baseURL=/files --address=127.0.0.1 --port=8090 \
     --root=/srv --hideLoginButton --branding.disableExternal --signup=false \
     --createUserDir=false --commands= "${perms[@]}" >/dev/null
 

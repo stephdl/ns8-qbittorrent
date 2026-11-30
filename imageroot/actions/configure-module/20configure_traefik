@@ -24,8 +24,7 @@ common = {
 agent.set_route({**common, "instance": module_id,
                  "url": f"http://127.0.0.1:{os.environ['WEBUI_PORT']}"})
 
-# The file browser has no login: Traefik asks qBittorrent if the session cookie is valid
+# The file browser has no login: nginx in the pod checks the qBittorrent session
 agent.set_route({**common, "instance": f"{module_id}-files",
                  "url": f"http://127.0.0.1:{os.environ['FILES_PORT']}",
-                 "path": "/files",
-                 "forward_auth": {"address": f"http://127.0.0.1:{os.environ['WEBUI_PORT']}/api/v2/app/version"}})
+                 "path": "/files"})
