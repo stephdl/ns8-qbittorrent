@@ -19,8 +19,11 @@ server {
     location = /_session {
         internal;
         proxy_pass http://127.0.0.1:${WEBUI_PORT}/api/v2/app/version;
+        # The subrequest keeps the method of the request: qBittorrent drops a PUT or DELETE
+        proxy_method GET;
         proxy_pass_request_headers off;
         proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
         proxy_set_header Host 127.0.0.1:${WEBUI_PORT};
         proxy_set_header Cookie $http_cookie;
     }
