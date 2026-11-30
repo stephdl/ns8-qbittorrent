@@ -33,7 +33,7 @@
     "search_volumes": "Search volumes",
     "webui": "qBittorrent WebUI",
     "file_browser": "Downloaded files",
-    "file_browser_description": "Download or delete the finished files",
+    "file_browser_description": "Log in to qBittorrent first, then download or delete the finished files",
     "open_file_browser": "Open the files"
   },
   "settings": {
