@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-# Filebrowser has no login of its own: Traefik lets a request reach /files only
+# Filebrowser has no login of its own: nginx in the pod lets a request reach /files only
 # with a valid qBittorrent session. Settings and rights are reset at every start.
 
 set -e
@@ -20,6 +20,13 @@ fb() {
         -d /database/filebrowser.db "$@"
 }
 
+# noauth logs everyone in as user 1, and a user can delete its own account.
+# A new user never gets id 1 back, so start from an empty database: it holds no data.
+if fb config cat >/dev/null 2>&1 && ! fb users ls 2>/dev/null | grep -qE '^1[[:space:]]'; then
+    podman run --rm --network=none --user=1000:1000 --image-volume=ignore \
+        --volume=filebrowser-db:/database:Z --entrypoint=rm "${FILEBROWSER_IMAGE}" -f /database/filebrowser.db
+fi
+
 if ! fb config cat >/dev/null 2>&1; then
     fb config init >/dev/null
 fi
@@ -28,7 +35,7 @@ fb config set --auth.method=noauth --baseURL=/files --address=127.0.0.1 --port=8
     --root=/srv --hideLoginButton --branding.disableExternal --signup=false \
     --createUserDir=false --commands= "${perms[@]}" >/dev/null
 
-# noauth logs everyone in as user 1. Its password is never used, a random one fills the field.
+# The password of user 1 is never used, a random one fills the field.
 if fb users ls 2>/dev/null | grep -qE '^1[[:space:]]'; then
     fb users update 1 --username=admin --scope=. --lockPassword --commands= "${perms[@]}" >/dev/null
 else
