@@ -21,8 +21,8 @@ def fail(parameter, error, value=""):
     errors.append({"field": parameter, "parameter": parameter, "value": value, "error": error})
 
 host = data["host"]
-# A clone keeps the host of its source but owns no route yet
-if qm.own_route().get("host") != host and agent.http_route_in_use(domain=host):
+# Clone and restore keep the source host in TRAEFIK_HOST while the source still holds its route
+if os.environ.get("TRAEFIK_HOST") != host and agent.http_route_in_use(domain=host):
     fail("host", "domain_already_used_in_traefik", host)
 
 password = data.get("admin_password", "")
