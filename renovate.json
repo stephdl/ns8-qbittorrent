@@ -2,5 +2,25 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>NethServer/.github:ns8-automerge"
+  ],
+  "packageRules": [
+    {
+      "description": "A major release can change the config file or the WebUI API: review it by hand",
+      "matchDepNames": [
+        "qbittorrentofficial/qbittorrent-nox",
+        "filebrowser/filebrowser"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false
+    },
+    {
+      "description": "Skip the libtorrent 1.x builds (-lt1-) of qbittorrent-nox",
+      "matchDepNames": [
+        "qbittorrentofficial/qbittorrent-nox"
+      ],
+      "allowedVersions": "/^\\d+\\.\\d+\\.\\d+-\\d+$/"
+    }
   ]
 }
