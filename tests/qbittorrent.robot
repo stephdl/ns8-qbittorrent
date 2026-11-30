@@ -28,7 +28,7 @@ Check if qbittorrent configuration reads back
     Should Be True    ${config}[admin_password_set]
 
 Check if all services are running
-    ${output}  ${rc} =    Execute Command    runagent -m ${module_id} systemctl --user is-active qbittorrent.service qbittorrent-app.service dufs-app.service
+    ${output}  ${rc} =    Execute Command    runagent -m ${module_id} systemctl --user is-active qbittorrent.service qbittorrent-app.service dufs-app.service rsync-app.service
     ...    return_rc=True
     Should Be Equal As Integers    ${rc}  0
 

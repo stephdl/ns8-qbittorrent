@@ -28,6 +28,12 @@ if data.get("admin_password"):
 
 qm.write_state_exclude(data.get("backup_downloads", False))
 
-# Peers must reach the torrent port from the Internet, in TCP and UDP
+# Absent means keep the current keys, as clone and restore do
+if "ssh_authorized_keys" in data:
+    qm.write_ssh_keys(data["ssh_authorized_keys"])
+
+# Peers must reach the torrent port from the Internet, in TCP and UDP. SSH serves rsync.
 port = data.get("torrent_port") or os.environ["TORRENT_PORT"]
-agent.assert_exp(agent.add_public_service(os.environ["MODULE_ID"], [f"{port}/tcp", f"{port}/udp"], replace_ports=True))
+ssh_port = os.environ["SSH_PORT"]
+agent.assert_exp(agent.add_public_service(os.environ["MODULE_ID"],
+                                          [f"{port}/tcp", f"{port}/udp", f"{ssh_port}/tcp"], replace_ports=True))

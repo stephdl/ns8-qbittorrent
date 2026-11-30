@@ -22,6 +22,8 @@ json.dump({
     "route_configured": bool(route),
     "admin_password_set": qm.webui_password_set(),
     "torrent_port": int(os.environ["TORRENT_PORT"]),
+    "ssh_port": int(os.environ["SSH_PORT"]),
+    "ssh_authorized_keys": qm.read_ssh_keys(),
     "mail_notify": os.getenv("MAIL_NOTIFY") == "True",
     "mail_to": os.getenv("MAIL_TO", ""),
     "mail_from": os.getenv("MAIL_FROM", ""),

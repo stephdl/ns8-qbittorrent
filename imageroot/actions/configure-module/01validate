@@ -31,6 +31,11 @@ if not password and not qm.webui_password_set():
 elif password and not qm.password_is_strong(password):
     fail("admin_password", "admin_password_too_weak")
 
+for line in qm.ssh_key_lines(data.get("ssh_authorized_keys", "")):
+    if not qm.ssh_key_is_valid(line):
+        fail("ssh_authorized_keys", "ssh_key_invalid", line[:40])
+        break
+
 if data.get("mail_notify") and not data.get("mail_to"):
     fail("mail_to", "mail_to_required")
 
@@ -40,7 +45,7 @@ if port is not None and port != int(os.environ.get("TORRENT_PORT", "0")):
     owner = qm.ports_of_other_modules(rdb, os.environ["MODULE_ID"], os.environ["NODE_ID"]).get(port)
     if owner:
         fail("torrent_port", "torrent_port_used_by_module", str(port))
-    elif port in (int(os.environ["WEBUI_PORT"]), int(os.environ["FILES_PORT"])) or qm.port_is_bound(port):
+    elif port in (int(os.environ["WEBUI_PORT"]), int(os.environ["FILES_PORT"]), int(os.environ["SSH_PORT"])) or qm.port_is_bound(port):
         fail("torrent_port", "torrent_port_in_use", str(port))
 
 if errors:

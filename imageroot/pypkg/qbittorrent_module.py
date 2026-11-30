@@ -13,6 +13,9 @@ import socket
 import agent
 
 WEBUI_SECRET = "secrets/webui.env"
+SSH_AUTHORIZED_KEYS = "ssh_authorized_keys"
+SSH_KEY_TYPES = ("ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
+                 "ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com")
 # Restic pattern added to state-exclude.conf when the downloads stay out of the cluster backup
 DOWNLOADS_EXCLUDE = "volumes/downloads"
 
@@ -86,3 +89,36 @@ def write_state_exclude(backup_downloads, path=None):
     with open(path + ".tmp", "w") as fp:
         fp.write("\n".join(lines) + "\n")
     os.replace(path + ".tmp", path)
+
+
+def ssh_key_lines(text):
+    return [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+
+
+def ssh_key_is_valid(line):
+    """A plain public key line: no options, a known type, and a blob of that same type."""
+    parts = line.split(None, 2)
+    if len(parts) < 2 or parts[0] not in SSH_KEY_TYPES:
+        return False
+    try:
+        blob = base64.b64decode(parts[1], validate=True)
+    except ValueError:
+        return False
+    name = parts[0].encode()
+    return blob[:4] == len(name).to_bytes(4, "big") and blob[4:4 + len(name)] == name
+
+
+def read_ssh_keys():
+    try:
+        with open(SSH_AUTHORIZED_KEYS) as fp:
+            return fp.read()
+    except FileNotFoundError:
+        return ""
+
+
+def write_ssh_keys(text):
+    lines = ssh_key_lines(text)
+    with open(SSH_AUTHORIZED_KEYS + ".tmp", "w") as fp:
+        fp.write("".join(line + "\n" for line in lines))
+    os.chmod(SSH_AUTHORIZED_KEYS + ".tmp", 0o644)
+    os.replace(SSH_AUTHORIZED_KEYS + ".tmp", SSH_AUTHORIZED_KEYS)

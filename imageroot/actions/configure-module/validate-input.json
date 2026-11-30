@@ -12,7 +12,8 @@
             "mail_notify": true,
             "mail_to": "admin@example.org",
             "mail_from": "",
-            "backup_downloads": false
+            "backup_downloads": false,
+            "ssh_authorized_keys": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl user@example.org"
         }
     ],
     "type": "object",
@@ -54,6 +55,11 @@
         "backup_downloads": {
             "type": "boolean",
             "description": "Copy the downloads volume in the cluster backup"
+        },
+        "ssh_authorized_keys": {
+            "type": "string",
+            "maxLength": 65536,
+            "description": "Public SSH keys allowed to fetch the downloads with rsync, one per line. Absent keeps the current ones."
         }
     }
 }

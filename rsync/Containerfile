@@ -1,0 +1,14 @@
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+FROM docker.io/library/alpine:3.22.7
+RUN apk add --no-cache openssh-server rsync rrsync \
+    && adduser -D -u 1000 -s /bin/sh admin \
+    # A locked account ("!") cannot log in even with a key: mark it as passwordless instead
+    && sed -i 's/^admin:!/admin:*/' /etc/shadow \
+    && mkdir -p /etc/ssh/keys
+COPY sshd_config /etc/ssh/sshd_config
+COPY entrypoint.sh /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]

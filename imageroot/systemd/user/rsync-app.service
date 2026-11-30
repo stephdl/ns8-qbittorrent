@@ -1,0 +1,32 @@
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+[Unit]
+Description=Podman rsync-app.service
+BindsTo=qbittorrent.service
+After=qbittorrent.service qbittorrent-app.service
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=%S/state/environment
+Restart=always
+TimeoutStopSec=70
+ExecStartPre=/bin/rm -f %t/rsync-app.pid %t/rsync-app.ctr-id
+ExecStartPre=/usr/bin/touch %S/state/ssh_authorized_keys
+ExecStart=/usr/bin/podman run --conmon-pidfile %t/rsync-app.pid \
+    --cidfile %t/rsync-app.ctr-id --cgroups=no-conmon \
+    --pod-id-file %t/qbittorrent.pod-id --replace -d --name rsync-app \
+    --env=SSH_PORT=${SSH_PORT} \
+    --volume=ssh-hostkeys:/etc/ssh/keys:Z \
+    --volume=%S/state/ssh_authorized_keys:/etc/ssh/authorized_keys:ro,z \
+    --volume=downloads:/downloads:ro,z \
+    ${QBITTORRENT_RSYNC_IMAGE}
+ExecStop=/usr/bin/podman stop --ignore -t 10 --cidfile %t/rsync-app.ctr-id
+ExecStopPost=/usr/bin/podman rm --ignore -f --cidfile %t/rsync-app.ctr-id
+PIDFile=%t/rsync-app.pid
+Type=forking
+
+[Install]
+WantedBy=default.target

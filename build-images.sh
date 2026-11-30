@@ -35,6 +35,10 @@ jq --arg v "${qbittorrent_tag%-*}" \
    '.upstream_name |= gsub("version set automatically"; $v)' \
    "${metadata_file}" > "${metadata_file}.tmp" && mv "${metadata_file}.tmp" "${metadata_file}"
 
+# Read-only rsync over SSH of the downloads
+buildah build --layers --tag "${repobase}/${reponame}-rsync" rsync
+images+=("${repobase}/${reponame}-rsync")
+
 # Create a new empty container image
 container=$(buildah from scratch)
 
@@ -58,11 +62,11 @@ buildah add "${container}" ui/dist /ui
 
 buildah config --entrypoint=/ \
     --label="org.nethserver.authorizations=traefik@node:routeadm node:fwadm" \
-    --label="org.nethserver.tcp-ports-demand=3" \
+    --label="org.nethserver.tcp-ports-demand=4" \
     --label="org.nethserver.rootfull=0" \
     --label="org.nethserver.min-core=3.20.1" \
     --label="org.nethserver.volumes=downloads" \
-    --label="org.nethserver.images=${qbittorrent_image} ${dufs_image} ${nginx_image}" \
+    --label="org.nethserver.images=${qbittorrent_image} ${dufs_image} ${nginx_image} ${repobase}/${reponame}-rsync:${IMAGETAG:-latest}" \
     "${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"
