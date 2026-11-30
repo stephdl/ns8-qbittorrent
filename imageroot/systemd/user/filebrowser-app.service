@@ -19,7 +19,7 @@ ExecStartPre=runagent filebrowser-apply-config
 ExecStart=/usr/bin/podman run --conmon-pidfile %t/filebrowser-app.pid \
     --cidfile %t/filebrowser-app.ctr-id --cgroups=no-conmon \
     --pod-id-file %t/qbittorrent.pod-id --replace -d --name filebrowser-app \
-    --user=1000:1000 \
+    --user=1000:1000 --image-volume=ignore --no-healthcheck \
     --volume=filebrowser-db:/database:Z \
     --volume=downloads:/srv:z \
     --entrypoint=filebrowser \

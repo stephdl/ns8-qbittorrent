@@ -14,7 +14,7 @@ perms=(--perm.admin=false --perm.execute=false --perm.create=false --perm.rename
        --perm.modify=false --perm.share=false --perm.delete --perm.download)
 
 fb() {
-    podman run --rm --network=none --user=1000:1000 \
+    podman run --rm --network=none --user=1000:1000 --image-volume=ignore \
         --volume=filebrowser-db:/database:Z \
         --entrypoint=filebrowser "${FILEBROWSER_IMAGE}" \
         -d /database/filebrowser.db "$@"
