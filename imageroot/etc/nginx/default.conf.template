@@ -10,7 +10,7 @@ server {
         auth_request /_session;
         # Downloads can be large: stream them instead of buffering on disk
         proxy_buffering off;
-        proxy_pass http://127.0.0.1:${FILEBROWSER_PORT};
+        proxy_pass http://127.0.0.1:${DUFS_PORT};
         proxy_set_header Host $host;
     }
 

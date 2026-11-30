@@ -6,7 +6,7 @@
 [Unit]
 Description=Podman files-proxy-app.service
 BindsTo=qbittorrent.service
-After=qbittorrent.service qbittorrent-app.service filebrowser-app.service
+After=qbittorrent.service qbittorrent-app.service dufs-app.service
 
 [Service]
 Environment=PODMAN_SYSTEMD_UNIT=%n
@@ -18,7 +18,7 @@ ExecStart=/usr/bin/podman run --conmon-pidfile %t/files-proxy-app.pid \
     --cidfile %t/files-proxy-app.ctr-id --cgroups=no-conmon \
     --pod-id-file %t/qbittorrent.pod-id --replace -d --name files-proxy-app \
     --env=FILES_PORT=${FILES_PORT} \
-    --env=FILEBROWSER_PORT=8090 \
+    --env=DUFS_PORT=8090 \
     --env=WEBUI_PORT=${WEBUI_PORT} \
     --volume=%S/etc/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro,z \
     ${NGINX_IMAGE}

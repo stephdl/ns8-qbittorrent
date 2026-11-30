@@ -8,7 +8,7 @@
       "description": "A major release can change the config file or the WebUI API: review it by hand",
       "matchDepNames": [
         "qbittorrentofficial/qbittorrent-nox",
-        "filebrowser/filebrowser"
+        "sigoden/dufs"
       ],
       "matchUpdateTypes": [
         "major"
