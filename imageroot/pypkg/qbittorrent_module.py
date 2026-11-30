@@ -20,10 +20,7 @@ DOWNLOADS_EXCLUDE = "volumes/downloads"
 def password_is_strong(password):
     """Same rules as the NsPasswordInput strength meter in the UI."""
     return (len(password) >= 8
-            and re.search(r"[a-z]", password)
-            and re.search(r"[A-Z]", password)
-            and re.search(r"[0-9]", password)
-            and re.search(r"[^A-Za-z0-9]", password)) is not None
+            and all(re.search(pattern, password) for pattern in (r"[a-z]", r"[A-Z]", r"[0-9]", r"[^A-Za-z0-9]")))
 
 
 def write_webui_password(password):
