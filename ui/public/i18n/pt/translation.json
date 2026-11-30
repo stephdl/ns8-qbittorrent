@@ -33,7 +33,7 @@
     "search_volumes": "Procurar volumes",
     "webui": "Interface web do qBittorrent",
     "file_browser": "Ficheiros transferidos",
-    "file_browser_description": "Transferir ou eliminar os ficheiros concluídos",
+    "file_browser_description": "Inicie sessão primeiro no qBittorrent e depois transfira ou elimine os ficheiros concluídos",
     "open_file_browser": "Abrir os ficheiros"
   },
   "settings": {

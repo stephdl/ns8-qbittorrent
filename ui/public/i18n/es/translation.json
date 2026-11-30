@@ -33,7 +33,7 @@
     "search_volumes": "Buscar volúmenes",
     "webui": "Interfaz web de qBittorrent",
     "file_browser": "Archivos descargados",
-    "file_browser_description": "Descargar o eliminar los archivos terminados",
+    "file_browser_description": "Inicia sesión primero en qBittorrent y luego descarga o elimina los archivos terminados",
     "open_file_browser": "Abrir los archivos"
   },
   "settings": {

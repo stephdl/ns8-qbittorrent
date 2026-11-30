@@ -33,7 +33,7 @@
     "search_volumes": "Bilatu bolumenak",
     "webui": "qBittorrent web interfazea",
     "file_browser": "Deskargatutako fitxategiak",
-    "file_browser_description": "Amaitutako fitxategiak deskargatu edo ezabatu",
+    "file_browser_description": "Hasi saioa lehenik qBittorrent-en, eta gero deskargatu edo ezabatu amaitutako fitxategiak",
     "open_file_browser": "Ireki fitxategiak"
   },
   "settings": {

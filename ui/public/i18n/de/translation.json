@@ -33,7 +33,7 @@
     "search_volumes": "Volumes suchen",
     "webui": "qBittorrent-Weboberfläche",
     "file_browser": "Heruntergeladene Dateien",
-    "file_browser_description": "Fertige Dateien herunterladen oder löschen",
+    "file_browser_description": "Zuerst bei qBittorrent anmelden, dann fertige Dateien herunterladen oder löschen",
     "open_file_browser": "Dateien öffnen"
   },
   "settings": {

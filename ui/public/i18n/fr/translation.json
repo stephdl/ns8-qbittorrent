@@ -33,7 +33,7 @@
     "search_volumes": "Rechercher des volumes",
     "webui": "Interface web qBittorrent",
     "file_browser": "Fichiers téléchargés",
-    "file_browser_description": "Télécharger ou supprimer les fichiers terminés",
+    "file_browser_description": "Connectez-vous d'abord à qBittorrent, puis téléchargez ou supprimez les fichiers terminés",
     "open_file_browser": "Ouvrir les fichiers"
   },
   "settings": {
