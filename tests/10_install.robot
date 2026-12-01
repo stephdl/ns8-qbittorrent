@@ -4,7 +4,15 @@ Resource    qbittorrent.resource
 
 *** Test Cases ***
 Install qbittorrent
-    ${output}  ${rc} =    Execute Command    add-module ${IMAGE_URL} 1
+    # install: the image under test. update: the stable release of the stephdl forge,
+    # that 15_update moves to the image under test.
+    IF    '${SCENARIO}' == 'update'
+        Enable the stephdl forge
+        ${image} =    Set Variable    qbittorrent
+    ELSE
+        ${image} =    Set Variable    ${IMAGE_URL}
+    END
+    ${output}  ${rc} =    Execute Command    add-module ${image} 1
     ...    return_rc=True
     Should Be Equal As Integers    ${rc}  0
     &{output} =    Evaluate    ${output}
@@ -16,35 +24,47 @@ Four TCP ports are allocated
     Should Be Equal As Integers    ${count}    4
 
 An invalid SSH key is rejected
+    # The validation of the image under test: the install scenario covers it
+    Skip If    '${SCENARIO}' == 'update'    the update scenario starts from the stable release
     ${out} =    Run task    module/${module_id}/configure-module
     ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","admin_password":"${ADMIN_PASSWORD}","ssh_authorized_keys":"ssh-ed25519 not-a-key"}
     ...    rc_expected=2    decode_json=${FALSE}
     Should Contain    ${out}    ssh_key_invalid
 
 A weak password is rejected
+    # The validation of the image under test: the install scenario covers it
+    Skip If    '${SCENARIO}' == 'update'    the update scenario starts from the stable release
     ${out} =    Run task    module/${module_id}/configure-module
     ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","admin_password":"short"}
     ...    rc_expected=2    decode_json=${FALSE}
     Should Contain    ${out}    admin_password_too_weak
 
 A password of 11 characters is rejected
+    # The validation of the image under test: the install scenario covers it
+    Skip If    '${SCENARIO}' == 'update'    the update scenario starts from the stable release
     ${out} =    Run task    module/${module_id}/configure-module
     ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","admin_password":"Abcdefgh-1!"}
     ...    rc_expected=2    decode_json=${FALSE}
     Should Contain    ${out}    admin_password_too_weak
 
 The user name is required
+    # The validation of the image under test: the install scenario covers it
+    Skip If    '${SCENARIO}' == 'update'    the update scenario starts from the stable release
     Run task    module/${module_id}/configure-module
     ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_password":"${ADMIN_PASSWORD}"}
     ...    rc_expected=10    decode_json=${FALSE}
 
 A user name of the rsync image is rejected
+    # The validation of the image under test: the install scenario covers it
+    Skip If    '${SCENARIO}' == 'update'    the update scenario starts from the stable release
     ${out} =    Run task    module/${module_id}/configure-module
     ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"root","admin_password":"${ADMIN_PASSWORD}"}
     ...    rc_expected=2    decode_json=${FALSE}
     Should Contain    ${out}    admin_username_invalid
 
 An invalid user name is rejected
+    # The validation of the image under test: the install scenario covers it
+    Skip If    '${SCENARIO}' == 'update'    the update scenario starts from the stable release
     # A ";" would break the line in qBittorrent.conf
     Run task    module/${module_id}/configure-module
     ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"ci;user","admin_password":"${ADMIN_PASSWORD}"}

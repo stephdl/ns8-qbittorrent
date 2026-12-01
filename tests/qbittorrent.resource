@@ -11,6 +11,13 @@ ${ADMIN_USER}    ci.user
 ${ADMIN_PASSWORD}    Ci-Test,pass-1
 ${URL}    https://127.0.0.1
 ${KEY}    /root/qbt-ci-key
+# Two scenarios, chosen by the CI for each run:
+# - install: add-module installs the image under test on a clean node, then every suite runs on it.
+# - update: add-module installs the stable release of the stephdl forge, 15_update moves it to
+#   the image under test with update-module, then the other suites run on the updated module.
+${SCENARIO}    install
+# A paused magnet with no tracker: it stays in the torrent list and downloads nothing
+${CI_TORRENT}    c31781e5b7d09fa70bfc303662851370c8e4513a
 
 *** Keywords ***
 Module environment
@@ -75,3 +82,40 @@ Rsync
     ...    rsync -a -e "ssh -p ${port} -i ${key} -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR" ${user}@127.0.0.1:${remote} ${target} 2>&1
     ...    return_rc=True
     RETURN    ${rc}    ${out}
+
+Enable the stephdl forge
+    # The module is published there, not in the default NS8 repositories.
+    # A node that already has it keeps its own entry.
+    ${repos} =    Run task    cluster/list-repositories    null
+    ${names} =    Evaluate    [r['name'] for r in $repos]
+    IF    'stephdl' not in ${names}
+        Run task    cluster/add-repository
+        ...    {"name":"stephdl","url":"https://forge.de-labrusse.fr/ns8/updates/","status":true}
+    END
+    # A cache older than the first release would not list qbittorrent
+    Run task    cluster/clean-repositories-cache    null
+
+Add the CI torrent
+    # The suite before may have just restarted the module: wait for the WebUI
+    ${cookie} =    Wait Until Keyword Succeeds    60 seconds    3 seconds    Log in to the WebUI
+    # The update scenario added it already: qBittorrent refuses a duplicate
+    ${listed} =    Run Keyword And Return Status    The CI torrent is listed
+    IF    ${listed}    RETURN
+    ${rc} =    Execute Command
+    ...    curl -skf -H 'Host: ${TEST_HOST}' -H 'Origin: https://${TEST_HOST}' -H 'Cookie: ${cookie}' --data-urlencode 'urls=magnet:?xt=urn:btih:${CI_TORRENT}&dn=qbittorrent-ci' --data-urlencode 'stopped=true' ${URL}/api/v2/torrents/add
+    ...    return_rc=True    return_stdout=False
+    Should Be Equal As Integers    ${rc}    0
+    Wait Until Keyword Succeeds    30 seconds    2 seconds    The CI torrent is listed
+
+The CI torrent is listed
+    ${cookie} =    Wait Until Keyword Succeeds    60 seconds    3 seconds    Log in to the WebUI
+    ${out} =    Execute Command    curl -sk -H 'Host: ${TEST_HOST}' -H 'Cookie: ${cookie}' ${URL}/api/v2/torrents/info
+    ${hashes} =    Evaluate    [t['hash'] for t in json.loads($out)]    modules=json
+    Should Contain    ${hashes}    ${CI_TORRENT}
+
+SSH host key
+    [Documentation]    The ed25519 host key that rsync clients pin in known_hosts.
+    ${port} =    Module port    ssh_port
+    ${key} =    Execute Command    ssh-keyscan -t ed25519 -p ${port} 127.0.0.1 2>/dev/null | cut -d' ' -f3
+    Should Not Be Empty    ${key}
+    RETURN    ${key}

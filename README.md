@@ -70,13 +70,27 @@ files** in Settings to keep them. See the admin guide.
 
 ## Testing
 
-The Robot Framework tests in [tests/](tests/) run on a NS8 node, one file per topic. They
-install and configure the module, then check the user name, password and key validation, the
-firewall, the owner of the downloads volume, the WebUI login, the file page with and without
-the account, share links, a change of user name on the three logins, rsync with a generated
-key, and that a key gets no shell, cannot write and cannot leave the downloads. They back up the module to the local repository of node
-1, restore it in place, and check the settings, the account, the key, the downloads and the
-new ports. Then they remove the module.
+The Robot Framework tests in [tests/](tests/) run on a NS8 node, one file per topic, in one of
+two scenarios:
+
+- `install` installs the image under test on a clean node.
+- `update` installs the stable release of the stephdl forge, then `15_update` moves it to the
+  image under test with `update-module`. It checks that the settings, the account, the
+  downloads, the torrent list and the SSH host key of rsync survive the update.
+
+Then both scenarios run the same checks: the user name, password and key validation (install
+only), the firewall, the owner of the downloads volume, the WebUI login, the file page with
+and without the account, share links, a change of user name on the three logins, rsync with a
+generated key, and that a key gets no shell, cannot write and cannot leave the downloads.
+
+The backup suite runs two backups to the local repository of node 1 and restores each in
+place: one with the downloads, one without, the default. After each restore it checks the
+settings, the account, both routes, the new ports, the torrent list and the SSH host key. With
+the downloads they come back without the unfinished pieces of `temp`. Without them they stay
+out. Then the module is removed.
+
+The CI runs `install` and `update` on Rocky Linux 9 and Debian 13, rotating the pairs. To run
+one scenario by hand, pass `-v SCENARIO:update` to Robot.
 
 ```sh
 ./test-module.sh <leader address> ghcr.io/stephdl/qbittorrent:latest
