@@ -92,12 +92,9 @@
             <h4 class="mg-bottom-md mg-top">
               {{ $t("settings.admin_account") }}
             </h4>
-            <NsInlineNotification
-              kind="info"
-              :title="$t('settings.admin_account_info_title')"
-              :description="$t('settings.admin_account_info_description')"
-              :showCloseButton="false"
-            />
+            <p class="mg-bottom-md section-text">
+              {{ $t("settings.admin_account_info_description") }}
+            </p>
             <NsTextInput
               :label="$t('settings.admin_username')"
               placeholder="admin"
@@ -145,40 +142,6 @@
               :disabled="stillLoading"
               @passwordValidation="onAdminPasswordValidation"
               class="mg-bottom maxwidth"
-            />
-
-            <!-- torrent port -->
-            <h4 class="mg-bottom-md mg-top">
-              {{ $t("settings.network") }}
-            </h4>
-            <NsTextInput
-              :label="$t('settings.torrent_port')"
-              :value="String(torrentPort)"
-              :helper-text="$t('settings.torrent_port_helper')"
-              disabled
-              class="mg-bottom maxwidth"
-            />
-
-            <!-- rsync over SSH -->
-            <h4 class="mg-bottom-md mg-top">
-              {{ $t("settings.rsync") }}
-            </h4>
-            <cv-text-area
-              :label="$t('settings.ssh_authorized_keys')"
-              v-model="sshAuthorizedKeys"
-              :helper-text="$t('settings.ssh_authorized_keys_helper')"
-              :invalid-message="$t(error.ssh_authorized_keys)"
-              :disabled="stillLoading"
-              :rows="4"
-              class="mg-bottom maxwidth"
-              ref="ssh_authorized_keys"
-            />
-            <NsInlineNotification
-              v-if="sshPort && configuredHost"
-              kind="info"
-              :title="$t('settings.rsync_command_title', { port: sshPort })"
-              :description="rsyncCommand"
-              :showCloseButton="false"
             />
 
             <!-- notifications -->
@@ -244,6 +207,13 @@
               :disabled="stillLoading"
               class="mg-bottom"
             >
+              <template #tooltip>
+                {{
+                  isBackupDownloadsEnabled
+                    ? $t("settings.backup_downloads_on_description")
+                    : $t("settings.backup_downloads_off_description")
+                }}
+              </template>
               <template slot="text-left">{{
                 $t("settings.disabled")
               }}</template>
@@ -251,21 +221,6 @@
                 $t("settings.enabled")
               }}</template>
             </NsToggle>
-            <NsInlineNotification
-              kind="info"
-              :title="
-                isBackupDownloadsEnabled
-                  ? $t('settings.backup_downloads_on_title')
-                  : $t('settings.backup_downloads_off_title')
-              "
-              :description="
-                isBackupDownloadsEnabled
-                  ? $t('settings.backup_downloads_on_description')
-                  : $t('settings.backup_downloads_off_description')
-              "
-              :showCloseButton="false"
-            />
-
             <NsInlineNotification
               v-if="error.configureModule"
               kind="error"
@@ -354,9 +309,6 @@ export default {
       isChangePassword: false,
       adminPasswordValidation: null,
       focusPasswordField: { element: "" },
-      torrentPort: "",
-      sshPort: 0,
-      sshAuthorizedKeys: "",
       isSmarthostEnabled: false,
       isMailNotifyEnabled: false,
       mailTo: "",
@@ -376,7 +328,6 @@ export default {
         admin_username: "",
         admin_password: "",
         admin_password_confirm: "",
-        ssh_authorized_keys: "",
         mail_to: "",
         mail_from: "",
       },
@@ -384,9 +335,6 @@ export default {
   },
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
-    rsyncCommand() {
-      return `rsync -av -e "ssh -p ${this.sshPort}" ${this.configuredUsername}@${this.configuredHost}:/ ./downloads/`;
-    },
     stillLoading() {
       return (
         this.loading.getConfiguration ||
@@ -535,9 +483,6 @@ export default {
       this.adminUsername = config.admin_username || "admin";
       this.configuredUsername = this.adminUsername;
       this.isAdminPasswordSet = config.admin_password_set;
-      this.torrentPort = config.torrent_port;
-      this.sshPort = config.ssh_port;
-      this.sshAuthorizedKeys = config.ssh_authorized_keys;
       this.isSmarthostEnabled = config.smarthost_enabled;
       this.isMailNotifyEnabled = config.mail_notify;
       this.mailTo = config.mail_to;
@@ -640,7 +585,6 @@ export default {
         host: this.host,
         lets_encrypt: this.isLetsEncryptEnabled,
         admin_username: this.adminUsername,
-        ssh_authorized_keys: this.sshAuthorizedKeys,
         mail_notify: this.isMailNotifyEnabled,
         mail_to: this.isMailNotifyEnabled ? this.mailTo : "",
         mail_from: this.isMailNotifyEnabled ? this.mailFrom : "",
@@ -696,6 +640,10 @@ export default {
 
 .mg-top {
   margin-top: $spacing-07;
+}
+
+.section-text {
+  max-width: 38rem;
 }
 
 .maxwidth {
