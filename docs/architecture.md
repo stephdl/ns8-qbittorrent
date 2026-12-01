@@ -84,8 +84,8 @@ dufs runs with `--allow-delete --allow-archive --allow-search`, so `rw` gives de
 Upload, rename and new folders stay off.
 
 `?tokengen` on a file returns a token signed with a key derived from the user and the hash.
-`?token=` opens that file alone, with `GET` only, for three days. A new password changes the
-key and ends every token.
+`?token=` opens that file alone, with `GET` only, for three days. A new user name or password changes
+the key and ends every token.
 
 ## rsync
 

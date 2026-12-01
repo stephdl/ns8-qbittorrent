@@ -12,7 +12,8 @@ WebUI and the file page.
 
 In the WebUI, click **Add Torrent Link** to paste a magnet link or a link to a `.torrent`
 file, or **Add Torrent File** to upload one. The download starts by itself. Unfinished files
-stay in a hidden `temp` folder until they are complete.
+stay in the `temp` folder until they are complete. Leave that folder alone on the file page:
+deleting from it breaks the downloads in progress.
 
 When your administrator turned it on, you get a mail when a download ends.
 
@@ -39,7 +40,7 @@ The page lists the finished files and folders:
 To share one file with someone who has no account, open its address with `?tokengen` at the
 end, like `https://torrent.example.org/files/movies/film.mkv?tokengen`. The page shows a
 token. Send the address with `?token=` and that token at the end. The link opens only that
-file, for three days. Changing the password ends every link.
+file, for three days. Changing the user name or the password ends every link.
 
 You cannot upload or rename files from this page.
 
@@ -57,4 +58,6 @@ Only reading works. Delete the files from the file page or the WebUI.
 
 ## Log out
 
-Log out from the WebUI. The file page closes with it.
+The WebUI and the file page each keep their own login. Log out from the WebUI with its
+menu, and from the file page with the button at the top right. The browser may still remember
+the file page password: close the browser to forget it.

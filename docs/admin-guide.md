@@ -62,11 +62,17 @@ Read the settings back, with the ports:
 api-cli run module/qbittorrent1/get-configuration
 ```
 
-### Torrent port
+### Network
 
-Forward the torrent port on your router, in TCP and UDP, or peers cannot reach you and the
-downloads stay slow. The core gives the port, and it cannot be changed. Read it in
-Settings or in `get-configuration`.
+The core gives the instance its ports at install, and they cannot be changed. Read them in
+Settings or in `get-configuration`. Two of them are open in the firewall of the node:
+
+- the torrent port, in TCP and UDP. Forward it on your router, or peers cannot reach you and
+  the downloads stay slow;
+- the SSH port, in TCP, for rsync. Forward it only if a server outside your network fetches
+  the downloads.
+
+The WebUI and the file page go through Traefik on port 443, under the host name.
 
 ## Fetch the downloads with rsync
 
@@ -119,8 +125,8 @@ Point the DNS name to the node, then turn it on again.
 
 ### Clone and move
 
-A clone copies the downloads too. It gets new ports, and a torrent port picked by hand does
-not follow, because the source still uses it. Let's Encrypt is off, as after a restore.
+A clone copies the downloads too. It gets new ports from the core, so forward the new torrent
+and SSH ports on your router. Let's Encrypt is off, as after a restore.
 
 ## Uninstall
 

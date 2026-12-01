@@ -66,16 +66,14 @@ files** in Settings to keep them. See the admin guide.
 - The SSH port for rsync is open to the whole Internet. Only the listed keys get in, but it
   shows up in port scans.
 - Let's Encrypt is turned off after a restore or a clone. Turn it on again in Settings.
-- Moving from a release with three ports needs a new install: the module now asks the core
-  for four.
 
 ## Testing
 
 The Robot Framework tests in [tests/](tests/) run on a NS8 node, one file per topic. They
-install and configure the module, then check the password and key validation, the firewall,
-the owner of the downloads volume, the WebUI login, the file page with and without the
-account, share links, a change of user name, rsync with a generated key, and that a key gets no shell, cannot
-write and cannot leave the downloads. They back up the module to the local repository of node
+install and configure the module, then check the user name, password and key validation, the
+firewall, the owner of the downloads volume, the WebUI login, the file page with and without
+the account, share links, a change of user name on the three logins, rsync with a generated
+key, and that a key gets no shell, cannot write and cannot leave the downloads. They back up the module to the local repository of node
 1, restore it in place, and check the settings, the account, the key, the downloads and the
 new ports. Then they remove the module.
 
