@@ -9,6 +9,10 @@ Suite Setup    Skip If    '${SCENARIO}' != 'update'    scenario is ${SCENARIO}, 
 The account opens the WebUI
     ${cookie} =    Log in to the WebUI
 
+The file opens
+    ${code} =    Files status    /update/kept.txt
+    Should Be Equal    ${code}    200
+
 *** Test Cases ***
 Record the module before the update
     ${image} =    Module environment    IMAGE_URL
@@ -38,8 +42,8 @@ The settings survive the update
 
 The account still opens the WebUI and the files
     Wait Until Keyword Succeeds    60 seconds    3 seconds    The account opens the WebUI
-    ${code} =    Files status    /update/kept.txt
-    Should Be Equal    ${code}    200
+    # dufs may answer a few seconds after the WebUI
+    Wait Until Keyword Succeeds    60 seconds    3 seconds    The file opens
 
 The downloads and the torrent list survive the update
     ${content} =    Execute Command    runagent -m ${module_id} podman exec qbittorrent-app cat /downloads/update/kept.txt

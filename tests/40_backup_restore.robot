@@ -45,6 +45,10 @@ Back up and restore in place
 The account opens the WebUI
     ${cookie} =    Log in to the WebUI
 
+The account opens the files
+    ${code} =    Files status    /
+    Should Be Equal    ${code}    200
+
 The restored module works
     [Documentation]    Checks that hold after any restore, with or without the downloads.
     ${config} =    Run task    module/${module_id}/get-configuration    {}
@@ -54,8 +58,8 @@ The restored module works
     Should Be Equal    ${config}[ssh_authorized_keys]    ${ssh_public_key}\n
     # The restore runs configure-module again, which recreates both routes
     Wait Until Keyword Succeeds    60 seconds    3 seconds    The account opens the WebUI
-    ${code} =    Files status    /
-    Should Be Equal    ${code}    200
+    # dufs may answer a few seconds after the WebUI
+    Wait Until Keyword Succeeds    60 seconds    3 seconds    The account opens the files
     # Ports are not in the backup: the core allocates them to the new module
     ${ports} =    Module environment    TCP_PORTS
     ${ports} =    Evaluate    [int(p) for p in "${ports}".split(",")]
