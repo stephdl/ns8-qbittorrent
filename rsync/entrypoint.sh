@@ -4,7 +4,8 @@ set -e
 # The container is recreated at every start, so the files always begin with admin.
 user="${SSH_USER:?}"
 if [ "$user" != admin ]; then
-    if grep -q "^${user}:" /etc/passwd /etc/group; then
+    # Fixed-string match: a dot in the name must not act as a regex wildcard
+    if cut -d: -f1 /etc/passwd /etc/group | grep -qxF "$user"; then
         echo "User name ${user} already exists in the image" >&2
         exit 1
     fi

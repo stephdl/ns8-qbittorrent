@@ -3,7 +3,8 @@ Library    SSHLibrary
 Resource    qbittorrent.resource
 
 *** Variables ***
-${NEW_USER}    ci.renamed
+# Its dot matched "root:" when the rsync image checked the name with a regex
+${NEW_USER}    ro.t
 
 *** Keywords ***
 Configure the user name
