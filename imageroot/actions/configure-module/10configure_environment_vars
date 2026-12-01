@@ -16,6 +16,7 @@ data = json.load(sys.stdin)
 
 agent.set_env("TRAEFIK_HOST", data["host"])
 agent.set_env("TRAEFIK_LETS_ENCRYPT", data.get("lets_encrypt", False))
+agent.set_env("ADMIN_USERNAME", data["admin_username"])
 agent.set_env("MAIL_NOTIFY", data.get("mail_notify", False))
 agent.set_env("MAIL_TO", data.get("mail_to", ""))
 agent.set_env("MAIL_FROM", data.get("mail_from", ""))
@@ -29,7 +30,7 @@ if data.get("torrent_port"):
         agent.set_env("TORRENT_PORT", data["torrent_port"])
 
 if data.get("admin_password"):
-    qm.write_webui_password(data["admin_password"])
+    qm.write_admin_password(data["admin_password"])
 
 qm.write_state_exclude(data.get("backup_downloads", False))
 

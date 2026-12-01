@@ -17,27 +17,51 @@ Four TCP ports are allocated
 
 An invalid SSH key is rejected
     ${out} =    Run task    module/${module_id}/configure-module
-    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_password":"${ADMIN_PASSWORD}","ssh_authorized_keys":"ssh-ed25519 not-a-key"}
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","admin_password":"${ADMIN_PASSWORD}","ssh_authorized_keys":"ssh-ed25519 not-a-key"}
     ...    rc_expected=2    decode_json=${FALSE}
     Should Contain    ${out}    ssh_key_invalid
 
 A weak password is rejected
     ${out} =    Run task    module/${module_id}/configure-module
-    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_password":"short"}
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","admin_password":"short"}
     ...    rc_expected=2    decode_json=${FALSE}
     Should Contain    ${out}    admin_password_too_weak
+
+A password of 11 characters is rejected
+    ${out} =    Run task    module/${module_id}/configure-module
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","admin_password":"Abcdefgh-1!"}
+    ...    rc_expected=2    decode_json=${FALSE}
+    Should Contain    ${out}    admin_password_too_weak
+
+The user name is required
+    Run task    module/${module_id}/configure-module
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_password":"${ADMIN_PASSWORD}"}
+    ...    rc_expected=10    decode_json=${FALSE}
+
+A user name of the rsync image is rejected
+    ${out} =    Run task    module/${module_id}/configure-module
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"root","admin_password":"${ADMIN_PASSWORD}"}
+    ...    rc_expected=2    decode_json=${FALSE}
+    Should Contain    ${out}    admin_username_invalid
+
+An invalid user name is rejected
+    # A ";" would break the line in qBittorrent.conf
+    Run task    module/${module_id}/configure-module
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"ci;user","admin_password":"${ADMIN_PASSWORD}"}
+    ...    rc_expected=10    decode_json=${FALSE}
 
 Configure qbittorrent
     Execute Command    rm -f ${KEY} ${KEY}.pub && ssh-keygen -q -t ed25519 -N '' -f ${KEY}
     ${pub} =    Execute Command    cat ${KEY}.pub
     Set Global Variable    ${ssh_public_key}    ${pub.strip()}
     Run task    module/${module_id}/configure-module
-    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_password":"${ADMIN_PASSWORD}","ssh_authorized_keys":"${ssh_public_key}"}
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","admin_password":"${ADMIN_PASSWORD}","ssh_authorized_keys":"${ssh_public_key}"}
     Wait Until Keyword Succeeds    60 seconds    2 seconds    Services are active
 
 The configuration reads back
     ${config} =    Run task    module/${module_id}/get-configuration    {}
     Should Be Equal    ${config}[host]    ${TEST_HOST}
+    Should Be Equal    ${config}[admin_username]    ${ADMIN_USER}
     Should Be True    ${config}[admin_password_set]
     Should Be True    ${config}[route_configured]
     Should Be Equal    ${config}[ssh_authorized_keys]    ${ssh_public_key}\n

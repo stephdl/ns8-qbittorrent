@@ -72,14 +72,12 @@ def main():
     put("BitTorrent", "Session\\Port", torrent_port)
     put("Network", "PortForwardingEnabled", "false")
     put("WebUI", "Port", webui_port)
-    put("WebUI", "Username", "admin")
+    put("WebUI", "Username", os.environ.get("ADMIN_USERNAME", "admin"))
     put("WebUI", "UseUPnP", "false")
     put("WebUI", "ReverseProxySupportEnabled", "true")
     put("WebUI", "TrustedReverseProxiesList", ";".join(node_addresses()))
     put("WebUI", "HostHeaderValidation", "true")
-    # 127.0.0.1 is the Host header Traefik sends on the /files auth check.
-    # Quoted: Qt reads an unquoted ";" as the start of a comment.
-    put("WebUI", "ServerDomains", f'"{host};127.0.0.1"')
+    put("WebUI", "ServerDomains", host)
     put("WebUI", "SecureCookie", "true")
     put("WebUI", "CSRFProtection", "true")
     put("WebUI", "ClickjackingProtection", "true")

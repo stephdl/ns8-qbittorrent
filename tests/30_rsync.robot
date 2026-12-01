@@ -17,7 +17,7 @@ The downloads are fetched with rsync
 The SSH key gets no shell
     ${port} =    Module port    ssh_port
     ${out} =    Execute Command
-    ...    ssh -p ${port} -i ${KEY} -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null admin@127.0.0.1 id 2>&1
+    ...    ssh -p ${port} -i ${KEY} -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${ADMIN_USER}@127.0.0.1 id 2>&1
     Should Not Contain    ${out}    uid=
     Should Contain    ${out}    rrsync error
 
@@ -25,7 +25,7 @@ The rsync server is read-only
     Execute Command    echo x > /root/qbt-ci-upload.txt
     ${port} =    Module port    ssh_port
     ${out}    ${rc} =    Execute Command
-    ...    rsync -a -e "ssh -p ${port} -i ${KEY} -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" /root/qbt-ci-upload.txt admin@127.0.0.1:/ 2>&1
+    ...    rsync -a -e "ssh -p ${port} -i ${KEY} -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null" /root/qbt-ci-upload.txt ${ADMIN_USER}@127.0.0.1:/ 2>&1
     ...    return_rc=True
     Should Not Be Equal As Integers    ${rc}    0
     Should Contain    ${out}    read-only
@@ -43,8 +43,8 @@ An unknown key is refused
 
 Removing the key closes the access
     Run task    module/${module_id}/configure-module
-    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"ssh_authorized_keys":""}
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","ssh_authorized_keys":""}
     ${rc}    ${out} =    Rsync    /root/qbt-ci-after/
     Should Not Be Equal As Integers    ${rc}    0
     [Teardown]    Run task    module/${module_id}/configure-module
-    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"ssh_authorized_keys":"${ssh_public_key}"}
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","ssh_authorized_keys":"${ssh_public_key}"}

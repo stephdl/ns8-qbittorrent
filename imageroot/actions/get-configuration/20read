@@ -20,6 +20,7 @@ json.dump({
     "host": os.getenv("TRAEFIK_HOST", ""),
     "lets_encrypt": route.get("lets_encrypt", False),
     "route_configured": bool(route),
+    "admin_username": os.getenv("ADMIN_USERNAME", "admin"),
     "admin_password_set": qm.webui_password_set(),
     "torrent_port": qm.ports()["torrent"],
     "ssh_port": qm.ports()["ssh"],

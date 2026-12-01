@@ -1,5 +1,19 @@
 #!/bin/sh
 set -e
+# The image ships the account as admin: give it the user name of Settings.
+# The container is recreated at every start, so the files always begin with admin.
+user="${SSH_USER:?}"
+if [ "$user" != admin ]; then
+    if grep -q "^${user}:" /etc/passwd /etc/group; then
+        echo "User name ${user} already exists in the image" >&2
+        exit 1
+    fi
+    sed -i "s/^admin:/${user}:/" /etc/passwd /etc/shadow /etc/group
+    sed -i "s/^AllowUsers .*/AllowUsers ${user}/" /etc/ssh/sshd_config
+fi
+# The authorized keys file is global: AllowUsers must name only this account
+grep -qx "AllowUsers ${user}" /etc/ssh/sshd_config
+[ "$(id -u "$user")" = 1000 ]
 # Host keys live in a volume: clients keep trusting the server across restarts
 for type in ed25519 rsa; do
     key=/etc/ssh/keys/ssh_host_${type}_key

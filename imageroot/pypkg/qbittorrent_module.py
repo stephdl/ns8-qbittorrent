@@ -4,6 +4,8 @@
 #
 
 import base64
+import ctypes
+import ctypes.util
 import errno
 import hashlib
 import os
@@ -13,6 +15,15 @@ import socket
 import agent
 
 WEBUI_SECRET = "secrets/webui.env"
+# A leading dash or dot reads as an option or a hidden name on the ssh command line
+USERNAME_PATTERN = r"[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}"
+# Users and groups of the rsync image: the SSH account cannot take their name
+RESERVED_USERNAMES = {"abuild", "adm", "audio", "bin", "cdrom", "cron", "daemon", "dialout",
+                      "disk", "floppy", "ftp", "games", "guest", "halt", "input", "kmem", "kvm",
+                      "lp", "mail", "netdev", "news", "nobody", "nogroup", "ntp", "ping", "root",
+                      "shadow", "shutdown", "sshd", "sync", "sys", "tape", "tty", "users", "utmp",
+                      "uucp", "video", "wheel", "www-data"}
+PASSWORD_MIN_LENGTH = 12
 SSH_AUTHORIZED_KEYS = "ssh_authorized_keys"
 SSH_KEY_TYPES = ("ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
                  "ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com")
@@ -20,22 +31,66 @@ SSH_KEY_TYPES = ("ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256", "ecdsa-sha2-ni
 DOWNLOADS_EXCLUDE = "volumes/downloads"
 
 
+def username_is_valid(username):
+    return re.fullmatch(USERNAME_PATTERN, username) is not None and username not in RESERVED_USERNAMES
+
+
 def password_is_strong(password):
     """Same rules as the NsPasswordInput strength meter in the UI."""
-    return (len(password) >= 8
+    return (len(password) >= PASSWORD_MIN_LENGTH
             and all(re.search(pattern, password) for pattern in (r"[a-z]", r"[A-Z]", r"[0-9]", r"[^A-Za-z0-9]")))
 
 
-def write_webui_password(password):
-    """Store only the hash qBittorrent expects: PBKDF2-HMAC-SHA512, 100000 rounds, 16-byte salt."""
+def sha512_crypt(password):
+    """The only hash dufs accepts. The core Python has no crypt module: libxcrypt of the node has it."""
+    libcrypt = ctypes.CDLL(ctypes.util.find_library("crypt") or "libcrypt.so.1")
+    libcrypt.crypt_gensalt.argtypes = [ctypes.c_char_p, ctypes.c_ulong, ctypes.c_char_p, ctypes.c_int]
+    libcrypt.crypt_gensalt.restype = ctypes.c_char_p
+    libcrypt.crypt.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+    libcrypt.crypt.restype = ctypes.c_char_p
+    salt = libcrypt.crypt_gensalt(b"$6$", 0, None, 0)
+    digest = libcrypt.crypt(password.encode(), salt) if salt else None
+    if not digest or not digest.startswith(b"$6$"):
+        raise RuntimeError("libcrypt cannot compute a SHA-512 crypt hash")
+    return digest.decode()
+
+
+def write_admin_password(password):
+    """Store only the hashes: PBKDF2-HMAC-SHA512 for qBittorrent, SHA-512 crypt for dufs."""
     salt = os.urandom(16)
     digest = hashlib.pbkdf2_hmac("sha512", password.encode(), salt, 100000, 64)
-    value = f"{base64.b64encode(salt).decode()}:{base64.b64encode(digest).decode()}"
+    pbkdf2 = f"{base64.b64encode(salt).decode()}:{base64.b64encode(digest).decode()}"
+    files_hash = sha512_crypt(password)
     os.makedirs("secrets", mode=0o700, exist_ok=True)
     fd = os.open(WEBUI_SECRET + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as fp:
-        fp.write(f"WEBUI_PASSWORD_PBKDF2={value}\n")
+        fp.write(f"WEBUI_PASSWORD_PBKDF2={pbkdf2}\nFILES_PASSWORD_SHA512={files_hash}\n")
     os.replace(WEBUI_SECRET + ".tmp", WEBUI_SECRET)
+
+
+def read_secret(name):
+    try:
+        with open(WEBUI_SECRET) as fp:
+            for line in fp:
+                key, sep, value = line.rstrip("\n").partition("=")
+                if sep and key == name:
+                    return value
+    except FileNotFoundError:
+        pass
+    return ""
+
+
+def write_dufs_env(path):
+    """dufs reads its account from DUFS_AUTH. Without a hash dufs would serve everyone: refuse."""
+    files_hash = read_secret("FILES_PASSWORD_SHA512")
+    if not files_hash:
+        raise SystemExit("No password hash for the file page: run configure-module with a password")
+    username = os.environ.get("ADMIN_USERNAME", "admin")
+    fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fp:
+        # rw gives delete only: upload and rename stay off in the dufs options
+        fp.write(f"DUFS_AUTH={username}:{files_hash}@/:rw\n")
+    os.replace(path + ".tmp", path)
 
 
 def webui_password_set():

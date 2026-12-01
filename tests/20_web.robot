@@ -2,43 +2,97 @@
 Library    SSHLibrary
 Resource    qbittorrent.resource
 
+*** Variables ***
+${NEW_USER}    ci.renamed
+
+*** Keywords ***
+Configure the user name
+    [Arguments]    ${user}
+    # No password in the request: the current one stays
+    Run task    module/${module_id}/configure-module
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${user}","ssh_authorized_keys":"${ssh_public_key}"}
+    Wait Until Keyword Succeeds    60 seconds    2 seconds    Services are active
+
+Files answer
+    [Arguments]    ${expected}    ${path}    ${user}
+    ${code} =    Files status    ${path}    user=${user}
+    Should Be Equal    ${code}    ${expected}
+
+Rsync answers
+    [Arguments]    ${expected}    ${user}
+    ${rc}    ${out} =    Rsync    /root/qbt-ci-rename/    user=${user}
+    Should Be Equal As Integers    ${rc}    ${expected}    ${out}
+
+WebUI answers
+    [Arguments]    ${expected}    ${user}
+    ${code} =    WebUI login status    ${user}    ${ADMIN_PASSWORD}
+    Should Be Equal    ${code}    ${expected}
+
 *** Test Cases ***
-The WebUI accepts the admin password
+The WebUI accepts the chosen account
     ${cookie} =    Log in to the WebUI
-    Set Suite Variable    ${cookie}
 
 The WebUI rejects a wrong password
+    ${code} =    WebUI login status    ${ADMIN_USER}    wrong
+    Should Be Equal    ${code}    401
+
+The files ask for the account
     ${out} =    Execute Command
-    ...    curl -sk -o /dev/null -w '\%{http_code}' -X POST -H 'Host: ${TEST_HOST}' -H 'Origin: https://${TEST_HOST}' --data-urlencode username=admin --data-urlencode password=wrong ${URL}/api/v2/auth/login
-    Should Be Equal    ${out}    401
+    ...    curl -sk -o /dev/null -D - -H 'Host: ${TEST_HOST}' ${URL}/files/
+    Should Match Regexp    ${out}    ^HTTP/\\S+ 401
+    Should Match Regexp    ${out}    (?i)www-authenticate: Basic
 
-The files need a session
-    ${out} =    Execute Command    curl -sk -o /dev/null -w '\%{http_code} \%{redirect_url}' -H 'Host: ${TEST_HOST}' ${URL}/files/
-    Should Be Equal    ${out}    302 ${URL}/
-
-The files open from a cluster-admin link
-    # The browser sends these on a click from another host of the same site:
-    # qBittorrent CSRF check must not see them.
-    ${code} =    HTTP status    /files/
-    ...    -b '${cookie}' -H 'Sec-Fetch-Site: same-site' -H 'Referer: https://cluster.ns8-ci.test/cluster-admin/'
+The files open without a qBittorrent session
+    ${code} =    Files status    /
     Should Be Equal    ${code}    200
+
+The files reject a wrong password
+    ${code} =    Files status    /    password=Wrong-pass-123
+    Should Be Equal    ${code}    401
 
 A file can be downloaded and deleted
     Downloads file    web/a.txt    hello
-    ${code} =    HTTP status    /files/web/a.txt    -b '${cookie}'
+    ${code} =    Files status    /web/a.txt
     Should Be Equal    ${code}    200
-    ${code} =    HTTP status    /files/web?zip    -b '${cookie}'
+    ${code} =    Files status    /web?zip
     Should Be Equal    ${code}    200
-    ${code} =    HTTP status    /files/web/a.txt    -b '${cookie}' -X DELETE
+    ${code} =    Files status    /web/a.txt    -X DELETE
     Should Be Equal    ${code}    204
 
 The files cannot be uploaded or renamed
     Downloads file    web/b.txt    hello
-    ${code} =    HTTP status    /files/web/up.txt    -b '${cookie}' -X PUT --data-binary hi
+    ${code} =    Files status    /web/up.txt    -X PUT --data-binary hi
     Should Be Equal    ${code}    403
-    ${code} =    HTTP status    /files/web/b.txt    -b '${cookie}' -X MOVE -H 'Destination: https://${TEST_HOST}/files/web/c.txt'
+    ${code} =    Files status    /web/b.txt    -X MOVE -H 'Destination: https://${TEST_HOST}/files/web/c.txt'
     Should Be Equal    ${code}    403
 
-Nothing can be deleted without a session
+Nothing can be deleted without the account
     ${code} =    HTTP status    /files/web/b.txt    -X DELETE
-    Should Be Equal    ${code}    302
+    Should Be Equal    ${code}    401
+
+A share link opens one file without the account
+    Downloads file    web/shared.txt    shared
+    ${token} =    Execute Command
+    ...    curl -sk -H 'Host: ${TEST_HOST}' -u '${ADMIN_USER}:${ADMIN_PASSWORD}' '${URL}/files/web/shared.txt?tokengen'
+    Should Not Be Empty    ${token}
+    ${content} =    Execute Command
+    ...    curl -sk -H 'Host: ${TEST_HOST}' '${URL}/files/web/shared.txt?token=${token}'
+    Should Be Equal    ${content}    shared
+    ${code} =    HTTP status    /files/web/b.txt?token=${token}
+    Should Be Equal    ${code}    401
+
+The user name can be changed
+    Configure the user name    ${NEW_USER}
+    ${config} =    Run task    module/${module_id}/get-configuration    {}
+    Should Be Equal    ${config}[admin_username]    ${NEW_USER}
+    Wait Until Keyword Succeeds    60 seconds    2 seconds    Files answer    200    /    ${NEW_USER}
+    ${code} =    Files status    /
+    Should Be Equal    ${code}    401
+    Wait Until Keyword Succeeds    60 seconds    2 seconds    WebUI answers    204    ${NEW_USER}
+    ${code} =    WebUI login status    ${ADMIN_USER}    ${ADMIN_PASSWORD}
+    Should Be Equal    ${code}    401
+    Wait Until Keyword Succeeds    60 seconds    2 seconds    Rsync answers    0    ${NEW_USER}
+    ${rc}    ${out} =    Rsync    /root/qbt-ci-rename-old/
+    Should Not Be Equal As Integers    ${rc}    0
+    Should Contain    ${out}    Permission denied
+    [Teardown]    Configure the user name    ${ADMIN_USER}

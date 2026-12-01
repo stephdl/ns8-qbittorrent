@@ -17,6 +17,7 @@ retval = agent.tasks.run(agent_id=os.environ["AGENT_ID"], action="configure-modu
     "host": os.environ["TRAEFIK_HOST"],
     # The host may not point to this node yet: a failed ACME request would fail the whole task
     "lets_encrypt": False,
+    "admin_username": os.getenv("ADMIN_USERNAME", "admin"),
     "mail_notify": os.getenv("MAIL_NOTIFY") == "True",
     "mail_to": os.getenv("MAIL_TO", ""),
     "mail_from": os.getenv("MAIL_FROM", ""),

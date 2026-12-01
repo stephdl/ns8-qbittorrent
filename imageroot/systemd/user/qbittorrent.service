@@ -5,8 +5,8 @@
 
 [Unit]
 Description=Podman qbittorrent.service
-Requires=qbittorrent-app.service dufs-app.service files-proxy-app.service rsync-app.service
-Before=qbittorrent-app.service dufs-app.service files-proxy-app.service rsync-app.service
+Requires=qbittorrent-app.service dufs-app.service rsync-app.service
+Before=qbittorrent-app.service dufs-app.service rsync-app.service
 
 [Service]
 Environment=PODMAN_SYSTEMD_UNIT=%n
@@ -21,7 +21,7 @@ ExecStartPre=/usr/bin/podman volume create --ignore downloads
 # The temp directory of qBittorrent makes it non-empty, so the owner stays.
 ExecStartPre=/usr/bin/podman unshare sh -c 'd="$(podman volume inspect downloads --format "{{.Mountpoint}}")" && chown 1000:1000 "$d" && install -d -o 1000 -g 1000 "$d/temp"'
 # The WebUI listens on the same port inside and outside the pod: qBittorrent
-# rejects a Host header whose port differs from its own, as on the /files auth check
+# rejects a Host header whose port differs from its own
 ExecStartPre=/usr/bin/podman pod create --infra-conmon-pidfile %t/qbittorrent.pid \
     --pod-id-file %t/qbittorrent.pod-id \
     --name qbittorrent \

@@ -13,6 +13,6 @@ import agent
 request = json.load(sys.stdin)
 original_environment = request["environment"]
 
-for evar in ["TRAEFIK_HOST", "TRAEFIK_LETS_ENCRYPT", "MAIL_NOTIFY", "MAIL_TO", "MAIL_FROM", "BACKUP_DOWNLOADS"]:
+for evar in ["TRAEFIK_HOST", "TRAEFIK_LETS_ENCRYPT", "ADMIN_USERNAME", "MAIL_NOTIFY", "MAIL_TO", "MAIL_FROM", "BACKUP_DOWNLOADS"]:
     if evar in original_environment:
         agent.set_env(evar, original_environment[evar])

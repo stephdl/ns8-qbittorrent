@@ -25,7 +25,7 @@ common = {
 agent.set_route({**common, "instance": module_id,
                  "url": f"http://127.0.0.1:{qm.ports()['webui']}"})
 
-# The file browser has no login: nginx in the pod checks the qBittorrent session
+# dufs asks for the account itself, with HTTP Basic auth
 agent.set_route({**common, "instance": f"{module_id}-files",
                  "url": f"http://127.0.0.1:{qm.ports()['files']}",
                  "path": "/files"})

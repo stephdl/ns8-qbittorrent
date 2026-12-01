@@ -7,6 +7,7 @@
         {
             "host": "torrent.example.org",
             "lets_encrypt": true,
+            "admin_username": "admin",
             "admin_password": "Secret-Pass-12",
             "torrent_port": 20002,
             "mail_notify": true,
@@ -17,7 +18,7 @@
         }
     ],
     "type": "object",
-    "required": ["host"],
+    "required": ["host", "admin_username"],
     "properties": {
         "host": {
             "type": "string",
@@ -29,9 +30,14 @@
             "type": "boolean",
             "description": "Request a valid Let's Encrypt certificate"
         },
+        "admin_username": {
+            "type": "string",
+            "description": "Login name of the WebUI and of the file page",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}$"
+        },
         "admin_password": {
             "type": "string",
-            "description": "New password of the admin account. Empty keeps the current one."
+            "description": "New password of the WebUI and of the file page, 12 characters or more. Empty keeps the current one."
         },
         "torrent_port": {
             "type": "integer",

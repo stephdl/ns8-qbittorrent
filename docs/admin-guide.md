@@ -22,16 +22,16 @@ its own host name and ports.
 **Status** shows the services, the images and the volumes. Two cards open the qBittorrent
 WebUI and the file page.
 
-**Settings** holds the host name, Let's Encrypt, the admin password, the torrent port, the
+**Settings** holds the host name, Let's Encrypt, the account, the torrent port, the
 SSH keys for rsync, the mail notifications and the backup of the downloads.
 
 ## Settings
 
-Fill in **Settings**, or from the command line send at least `host`, and `admin_password` the
-first time:
+Fill in **Settings**, or from the command line send at least `host` and `admin_username`,
+and `admin_password` the first time:
 
 ```sh
-api-cli run module/qbittorrent1/configure-module --data '{"host": "torrent.example.org", "lets_encrypt": false, "admin_password": "Secret-Pass-12"}'
+api-cli run module/qbittorrent1/configure-module --data '{"host": "torrent.example.org", "lets_encrypt": false, "admin_username": "admin", "admin_password": "Secret-Pass-12"}'
 ```
 
 ### Fields
@@ -40,9 +40,14 @@ api-cli run module/qbittorrent1/configure-module --data '{"host": "torrent.examp
   under `/files/` of the same host.
 - `lets_encrypt`: request a Let's Encrypt certificate (true/false). The host must point to
   the node.
-- `admin_password`: password of the WebUI `admin` account. Required the first time, empty
-  keeps the current one. At least 8 characters, with an uppercase letter, a lowercase
-  letter, a digit and a symbol. The module stores only its PBKDF2 hash.
+- `admin_username`: user name of the WebUI, the file page and rsync. Required. 3 to 32
+  letters, digits, dots, dashes or underscores, starting with a letter or a digit. Names of
+  the rsync image, like `root` or `sshd`, are refused. It can change later: the next restart
+  applies it, and rsync clients must use the new name.
+- `admin_password`: password of the same account. Required the first time, empty keeps the
+  current one. At least 12 characters, with an uppercase letter, a lowercase letter, a
+  digit and a symbol. The module stores only its hashes: PBKDF2 for qBittorrent, SHA-512
+  crypt for dufs.
 - `torrent_port`: port the peers use, 1024 to 65535, opened in TCP and UDP. Omit it to keep
   the current port. The module refuses a port that another module of the node holds.
 - `ssh_authorized_keys`: public SSH keys allowed to use rsync, one per line. Omit it to keep
@@ -72,10 +77,10 @@ one, set `torrent_port`.
 3. Run the command shown under the field, on that server:
 
 ```sh
-rsync -av -e "ssh -p 20013" admin@torrent.example.org:/ ./downloads/
+rsync -av -e "ssh -p 20013" myuser@torrent.example.org:/ ./downloads/
 ```
 
-The user is always `admin`. The path starts at the downloads volume: `/` is everything,
+The SSH user is the user name of Settings. The path starts at the downloads volume: `/` is everything,
 `/movies/` one folder. A second run copies only what changed. Put the command in a cron job
 or a systemd timer to fetch on a schedule.
 
@@ -129,8 +134,9 @@ The module closes its ports in the firewall.
 
 ## Troubleshooting
 
-**The file page shows the WebUI login.** It needs the WebUI session. Log in, then open
-`/files/` again.
+**The file page keeps asking for the password.** It takes the account of Settings, the same
+as the WebUI. After a change of user name or password, the browser may keep the old one:
+close the tab, or open the page in a private window.
 
 **Login fails.** Check that you open the host name set in Settings. The WebUI refuses another
 name. When two instances share a host name on two nodes, the browser may reach the wrong one.

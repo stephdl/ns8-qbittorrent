@@ -12,7 +12,7 @@ flowchart LR
     P[Torrent peers] -- "TCP and UDP<br/>torrent port" --> Q
     subgraph NS8["NS8 node"]
         T --> Q["qBittorrent<br/>WebUI"]
-        T -- "/files/" --> N["nginx<br/>checks the session"] --> D["dufs<br/>file page"]
+        T -- "/files/" --> D["dufs<br/>file page"]
         R["sshd + rrsync<br/>read-only"]
         Q --- V[("downloads")]
         D --- V
@@ -20,8 +20,10 @@ flowchart LR
     end
 ```
 
-The WebUI holds the only login, user `admin`. The file page at `/files/` has none: it opens
-with the WebUI session. It lists, downloads, zips and deletes, but cannot upload or rename.
+One account, with a user name chosen at install, opens the WebUI and the file page at
+`/files/`. The file page asks for it with HTTP Basic auth, so a direct link or `curl -u` works
+without the WebUI. It lists, downloads, zips and deletes, but cannot upload or rename. A share
+link, made with `?tokengen`, opens one file without the account for three days.
 A server fetches the downloads with rsync over SSH, read-only, with a key pasted in Settings.
 
 ## Documentation
@@ -30,7 +32,7 @@ A server fetches the downloads with rsync over SSH, read-only, with a key pasted
   troubleshooting.
 - [User guide](docs/user-guide.md): for the person who downloads. Log in, add torrents, get
   the files.
-- [Architecture](docs/architecture.md): containers, ports, the session check, rsync, backup
+- [Architecture](docs/architecture.md): containers, ports, the file page login, rsync, backup
   and actions.
 
 ## Quick start
@@ -43,13 +45,13 @@ The output of the command returns the instance name, for example `qbittorrent1`.
 the Settings page, or:
 
 ```sh
-api-cli run module/qbittorrent1/configure-module --data '{"host": "torrent.example.org", "lets_encrypt": false, "admin_password": "Secret-Pass-12"}'
+api-cli run module/qbittorrent1/configure-module --data '{"host": "torrent.example.org", "lets_encrypt": false, "admin_username": "admin", "admin_password": "Secret-Pass-12"}'
 ```
 
 Let's Encrypt needs a valid public domain name for `host`, pointing to the node. Set
 `lets_encrypt` to `true` only then, or the certificate request fails.
 
-Open `https://torrent.example.org/` and log in as `admin`. Forward the torrent port shown in
+Open `https://torrent.example.org/` and log in with the user name and password you chose. Forward the torrent port shown in
 Settings on your router, or peers cannot reach you.
 
 The downloads are left out of the cluster backup by default. Turn on **Back up the downloaded
@@ -57,10 +59,10 @@ files** in Settings to keep them. See the admin guide.
 
 ## Known limits
 
-- One account only, `admin`. Anyone with the password sees and deletes every download.
+- One account only. Anyone with the password sees and deletes every download.
+- The file page does not slow down wrong passwords. The WebUI bans an address after a few
+  failures, the file page does not.
 - The file page cannot select several files. Download a folder as a zip, or use rsync.
-- After the WebUI login, the browser lands on the WebUI, not on `/files/`. Open the file page
-  again from the Status page.
 - The SSH port for rsync is open to the whole Internet. Only the listed keys get in, but it
   shows up in port scans.
 - Let's Encrypt is turned off after a restore or a clone. Turn it on again in Settings.
@@ -71,10 +73,10 @@ files** in Settings to keep them. See the admin guide.
 
 The Robot Framework tests in [tests/](tests/) run on a NS8 node, one file per topic. They
 install and configure the module, then check the password and key validation, the firewall,
-the owner of the downloads volume, the WebUI login, the file page with and without a session,
-the link from cluster-admin, rsync with a generated key, and that a key gets no shell, cannot
+the owner of the downloads volume, the WebUI login, the file page with and without the
+account, share links, a change of user name, rsync with a generated key, and that a key gets no shell, cannot
 write and cannot leave the downloads. They back up the module to the local repository of node
-1, restore it in place, and check the settings, the password, the key, the downloads and the
+1, restore it in place, and check the settings, the account, the key, the downloads and the
 new ports. Then they remove the module.
 
 ```sh

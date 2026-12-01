@@ -15,15 +15,13 @@ flowchart LR
         FW["firewall<br/>service qbittorrentN"]
         subgraph Pod["rootless pod qbittorrent, pasta network"]
             Q["qbittorrent-app<br/>WebUI 127.0.0.1:WEBUI"]
-            N["files-proxy-app<br/>nginx 127.0.0.1:FILES"]
-            D["dufs-app<br/>127.0.0.1:8090 in the pod"]
+            D["dufs-app<br/>127.0.0.1:FILES"]
             R["rsync-app<br/>sshd :SSH"]
         end
         V[("volume downloads")]
     end
     B -- "https://host/" --> T -- "route qbittorrentN" --> Q
-    T -- "route qbittorrentN-files, /files" --> N -- "auth_request" --> Q
-    N --> D
+    T -- "route qbittorrentN-files, /files" --> D
     S -- "SSH :SSH" --> FW --> R
     P -- "TCP and UDP :TORRENT" --> FW --> Q
     Q & D & R --- V
@@ -49,12 +47,11 @@ inside the pod, so qBittorrent reaches a smarthost on the node.
 | --- | --- | --- |
 | `qbittorrent-app` | `qbittorrentofficial/qbittorrent-nox` | WebUI and torrent engine, runs as uid 1000 |
 | `dufs-app` | `sigoden/dufs` | file page: list, download, zip, search, delete |
-| `files-proxy-app` | `nginx` alpine | session check in front of dufs |
 | `rsync-app` | `qbittorrent-rsync`, built in this repository | OpenSSH and `rrsync -ro` |
 
 ### Systemd units
 
-`qbittorrent.service` creates the pod and starts the four `*-app.service` units. Before the
+`qbittorrent.service` creates the pod and starts the three `*-app.service` units. Before the
 pod starts, it writes the ports file, creates the `downloads` volume and gives its top folder
 to uid 1000, with a `temp` folder inside. Podman gives an empty volume the owner of the mount
 point at each mount, root here, so the folder must not stay empty.
@@ -63,28 +60,42 @@ point at each mount, root here, so the folder must not stay empty.
 rewrites its whole configuration file on exit, so the module writes its settings only while
 qBittorrent is stopped.
 
-## The session check
+## The account
 
-The file page has no login. nginx sends each request to dufs only after an `auth_request` to
-`/api/v2/app/version` on the WebUI answers 200.
+One account opens the WebUI and the file page. `configure-module` stores its name as
+`ADMIN_USERNAME` and two hashes of its password in `state/secrets/webui.env`:
 
-That subrequest carries only the cookie, with the `GET` method and `Host: 127.0.0.1:<port>`.
-qBittorrent checks CSRF on every API call: a `Referer`, an `Origin` or a
-`Sec-Fetch-Site: same-site` from a link in cluster-admin made it refuse a valid session. A
-`PUT` or `DELETE` subrequest was dropped too. Traefik `forward_auth` passes all the browser
-headers, so the check moved into the pod.
+- `WEBUI_PASSWORD_PBKDF2`, PBKDF2-HMAC-SHA512, that `qbittorrent-apply-config` writes to
+  `qBittorrent.conf` with the user name;
+- `FILES_PASSWORD_SHA512`, SHA-512 crypt, the only hash dufs accepts. The core Python has no
+  crypt module, so the module calls libxcrypt of the node through ctypes.
 
-Without a valid session, nginx answers a relative redirect to `/`, the WebUI login.
+The clear password is never written. A new name or password takes effect at the next restart,
+which `configure-module` does.
 
-dufs runs with `--allow-delete --allow-archive --allow-search`. Upload, rename and new folders
-stay off.
+## The file page
+
+Before dufs starts, `write-dufs-env` writes `DUFS_AUTH=<user>:<hash>@/:rw` to the runtime file
+`%t/dufs-auth.env`, mode 0600, which the unit passes with `--env-file`. Without a hash it
+fails, so dufs never starts open to everyone. dufs then asks for the account with HTTP Basic
+auth, on every request. A hashed password turns Digest auth off.
+
+dufs runs with `--allow-delete --allow-archive --allow-search`, so `rw` gives delete only.
+Upload, rename and new folders stay off.
+
+`?tokengen` on a file returns a token signed with a key derived from the user and the hash.
+`?token=` opens that file alone, with `GET` only, for three days. A new password changes the
+key and ends every token.
 
 ## rsync
 
 `rsync-app` runs `sshd` on the SSH port, in its own image built from
 [rsync/Containerfile](../rsync/Containerfile):
 
-- one account, `admin`, uid 1000, no password;
+- one account, uid 1000, no password, named after `ADMIN_USERNAME`. The image ships it as
+  `admin`. The entrypoint renames it in `/etc/passwd`, `/etc/shadow` and `/etc/group` and
+  writes it in `AllowUsers`, then checks both before it starts sshd. The authorized keys file
+  is global, so `AllowUsers` alone keeps the keys to this account;
 - `PasswordAuthentication no`, `PermitTTY no`, `DisableForwarding yes`;
 - `ForceCommand /usr/bin/rrsync -ro /downloads`: every command becomes a read-only rsync
   rooted at the downloads, `..` refused;
@@ -97,16 +108,16 @@ that type, so no key carries options. The host keys live in the `ssh-hostkeys` v
 ## Backup and restore
 
 [state-include.conf](../imageroot/etc/state-include.conf) lists `state/secrets` (the password
-hash), `state/ssh_authorized_keys`, and the volumes `ssh-hostkeys`, `qbittorrent-config` and
+hashes), `state/ssh_authorized_keys`, and the volumes `ssh-hostkeys`, `qbittorrent-config` and
 `downloads`.
 
 `module-dump-state` runs before each backup. It writes `etc/state-exclude.conf`, which leaves
 out `volumes/downloads` unless `BACKUP_DOWNLOADS` is on. `volumes/downloads/temp` is always
 left out.
 
-`restore-module` copies back the host, Let's Encrypt, mail and backup settings, then runs
-`configure-module` with `lets_encrypt` off. It does not copy `TORRENT_PORT`: the restored
-instance uses the torrent port of the core. `clone-module` runs `configure-module` the same
+`restore-module` copies back the host, the user name, Let's Encrypt, mail and backup
+settings, then runs `configure-module` with `lets_encrypt` off. It does not copy
+`TORRENT_PORT`: the restored instance uses the torrent port of the core. `clone-module` runs `configure-module` the same
 way and drops `TORRENT_PORT`, since the source still uses it.
 
 `configure-module/01validate` compares the host with `TRAEFIK_HOST` before it checks Traefik.
@@ -117,7 +128,7 @@ A restore or a clone keeps the host of the source while the source still holds i
 | Action | Purpose |
 | --- | --- |
 | `create-module` | first settings: mail and backup of the downloads off |
-| `configure-module` | validate, write the settings, the password hash and the keys, open the firewall, set the two Traefik routes, restart |
+| `configure-module` | validate, write the settings, the password hashes and the keys, open the firewall, set the two Traefik routes, restart |
 | `get-configuration` | settings with the ports and the keys, never the password |
 | `restore-module` | copy back the settings, then `configure-module` |
 | `clone-module` | `configure-module` with the settings of the source |

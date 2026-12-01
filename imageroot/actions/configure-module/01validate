@@ -25,6 +25,10 @@ host = data["host"]
 if os.environ.get("TRAEFIK_HOST") != host and agent.http_route_in_use(domain=host):
     fail("host", "domain_already_used_in_traefik", host)
 
+username = data["admin_username"]
+if not qm.username_is_valid(username):
+    fail("admin_username", "admin_username_invalid", username)
+
 password = data.get("admin_password", "")
 if not password and not qm.webui_password_set():
     fail("admin_password", "admin_password_required")

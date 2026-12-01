@@ -15,7 +15,7 @@ Record the module before the backup
     Set Suite Variable    ${restored}    ${FALSE}
     # The downloads stay out of the backup unless asked
     Run task    module/${module_id}/configure-module
-    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"backup_downloads":true}
+    ...    {"host":"${TEST_HOST}","lets_encrypt":false,"admin_username":"${ADMIN_USER}","backup_downloads":true}
     Downloads file    backup/kept.txt    kept
 
 Use the node local backup repository
@@ -80,9 +80,13 @@ The restored module uses its own ports
     ${out} =    Execute Command    firewall-cmd --info-service=${module_id}
     Should Contain    ${out}    ${ssh}/tcp
 
-The admin password is restored
+The account is restored
     [Setup]    The restore has run
+    ${config} =    Run task    module/${module_id}/get-configuration    {}
+    Should Be Equal    ${config}[admin_username]    ${ADMIN_USER}
     ${cookie} =    Log in to the WebUI
+    ${code} =    Files status    /
+    Should Be Equal    ${code}    200
 
 The downloads are restored
     [Setup]    The restore has run

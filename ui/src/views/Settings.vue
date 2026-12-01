@@ -98,6 +98,16 @@
               :description="$t('settings.admin_account_info_description')"
               :showCloseButton="false"
             />
+            <NsTextInput
+              :label="$t('settings.admin_username')"
+              placeholder="admin"
+              v-model.trim="adminUsername"
+              :helper-text="$t('settings.admin_username_helper')"
+              :invalid-message="$t(error.admin_username)"
+              :disabled="stillLoading"
+              class="mg-bottom maxwidth"
+              ref="admin_username"
+            />
             <NsToggle
               v-if="isAdminPasswordSet"
               key="changeAdminPassword"
@@ -131,7 +141,7 @@
               :symbolLabel="core.$t('password.symbol')"
               :equalLabel="core.$t('password.equal')"
               :focus="focusPasswordField"
-              :minLength="8"
+              :minLength="12"
               :disabled="stillLoading"
               @passwordValidation="onAdminPasswordValidation"
               class="mg-bottom maxwidth"
@@ -340,6 +350,8 @@ export default {
       isLetsEncryptEnabled: false,
       isLetsEncryptCurrentlyEnabled: false,
       isRouteConfigured: true,
+      adminUsername: "",
+      configuredUsername: "",
       adminPassword: "",
       isAdminPasswordSet: false,
       isChangePassword: false,
@@ -364,6 +376,7 @@ export default {
         getStatus: "",
         host: "",
         lets_encrypt: "",
+        admin_username: "",
         admin_password: "",
         admin_password_confirm: "",
         torrent_port: "",
@@ -376,7 +389,7 @@ export default {
   computed: {
     ...mapState(["instanceName", "core", "appName"]),
     rsyncCommand() {
-      return `rsync -av -e "ssh -p ${this.sshPort}" admin@${this.configuredHost}:/ ./downloads/`;
+      return `rsync -av -e "ssh -p ${this.sshPort}" ${this.configuredUsername}@${this.configuredHost}:/ ./downloads/`;
     },
     stillLoading() {
       return (
@@ -522,6 +535,9 @@ export default {
       this.isLetsEncryptEnabled = config.lets_encrypt;
       this.isLetsEncryptCurrentlyEnabled = config.lets_encrypt;
       this.isRouteConfigured = config.route_configured;
+      // a new instance proposes admin, the admin can pick another name
+      this.adminUsername = config.admin_username || "admin";
+      this.configuredUsername = this.adminUsername;
       this.isAdminPasswordSet = config.admin_password_set;
       this.torrentPort = config.torrent_port;
       this.sshPort = config.ssh_port;
@@ -551,6 +567,9 @@ export default {
 
       if (!this.host) {
         fail("host", "common.required");
+      }
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}$/.test(this.adminUsername)) {
+        fail("admin_username", "settings.admin_username_invalid");
       }
       if (this.isPasswordActive) {
         const v = this.adminPasswordValidation;
@@ -628,6 +647,7 @@ export default {
       const data = {
         host: this.host,
         lets_encrypt: this.isLetsEncryptEnabled,
+        admin_username: this.adminUsername,
         torrent_port: Number(this.torrentPort),
         ssh_authorized_keys: this.sshAuthorizedKeys,
         mail_notify: this.isMailNotifyEnabled,
