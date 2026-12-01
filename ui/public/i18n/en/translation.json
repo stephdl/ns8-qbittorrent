@@ -89,7 +89,9 @@
     "ssh_port": "SSH port",
     "ssh_port_helper": "Open on this node. Forward it on your router to reach rsync from outside.",
     "command": "Command to run from your server",
-    "configure_host_first": "Set the host name in Settings before using rsync."
+    "configure_host_first": "Set the host name in Settings before using rsync.",
+    "no_route_description": "This instance has no web route yet, as after a clone or a restore. Save the host name in Settings first, then add the keys.",
+    "go_to_settings": "Go to Settings"
   },
   "about": {
     "title": "About"

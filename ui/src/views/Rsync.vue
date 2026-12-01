@@ -9,6 +9,18 @@
         <h2>{{ $t("rsync.title") }}</h2>
       </cv-column>
     </cv-row>
+    <cv-row v-if="isRouteMissing">
+      <cv-column>
+        <NsInlineNotification
+          kind="warning"
+          :title="$t('settings.no_route_title')"
+          :description="$t('rsync.no_route_description')"
+          :actionLabel="$t('rsync.go_to_settings')"
+          @action="goToAppPage(instanceName, 'settings')"
+          :showCloseButton="false"
+        />
+      </cv-column>
+    </cv-row>
     <cv-row v-if="error.getConfiguration">
       <cv-column>
         <NsInlineNotification
@@ -31,7 +43,7 @@
               v-model="sshAuthorizedKeys"
               :helper-text="$t('rsync.ssh_authorized_keys_helper')"
               :invalid-message="$t(error.ssh_authorized_keys)"
-              :disabled="stillLoading"
+              :disabled="stillLoading || !canSave"
               :rows="4"
               class="mg-bottom maxwidth"
               ref="ssh_authorized_keys"
@@ -63,7 +75,7 @@
               kind="primary"
               :icon="Save20"
               :loading="loading.configureModule"
-              :disabled="stillLoading || !configuredHost"
+              :disabled="stillLoading || !canSave"
               >{{ $t("settings.save") }}</NsButton
             >
           </cv-form>
@@ -102,9 +114,9 @@ export default {
         page: "rsync",
       },
       urlCheckInterval: null,
-      // saved configuration, sent back unchanged because configure-module resets absent fields
-      config: null,
       configuredHost: "",
+      isRouteConfigured: true,
+      isFirstLoad: true,
       configuredUsername: "",
       sshPort: 0,
       sshAuthorizedKeys: "",
@@ -124,6 +136,13 @@ export default {
     rsyncCommand() {
       return `rsync -av -e "ssh -p ${this.sshPort}" ${this.configuredUsername}@${this.configuredHost}:/ ./downloads/`;
     },
+    // a clone or restore owns no route yet: saving would take the route of the source host
+    isRouteMissing() {
+      return !!this.configuredHost && !this.isRouteConfigured;
+    },
+    canSave() {
+      return !!this.configuredHost && this.isRouteConfigured;
+    },
     stillLoading() {
       return this.loading.getConfiguration || this.loading.configureModule;
     },
@@ -142,7 +161,7 @@ export default {
     next();
   },
   methods: {
-    async getConfiguration() {
+    async getConfiguration(onCompleted = this.getConfigurationCompleted) {
       this.loading.getConfiguration = true;
       this.error.getConfiguration = "";
       const taskAction = "get-configuration";
@@ -151,10 +170,7 @@ export default {
         `${taskAction}-aborted-${eventId}`,
         this.getConfigurationAborted
       );
-      this.core.$root.$once(
-        `${taskAction}-completed-${eventId}`,
-        this.getConfigurationCompleted
-      );
+      this.core.$root.$once(`${taskAction}-completed-${eventId}`, onCompleted);
       const res = await to(
         this.createModuleTaskForApp(this.instanceName, {
           action: taskAction,
@@ -170,6 +186,7 @@ export default {
         console.error(`error creating task ${taskAction}`, err);
         this.error.getConfiguration = this.getErrorMessage(err);
         this.loading.getConfiguration = false;
+        this.loading.configureModule = false;
         return;
       }
     },
@@ -177,16 +194,20 @@ export default {
       console.error(`${taskContext.action} aborted`, taskResult);
       this.error.getConfiguration = this.$t("error.generic_error");
       this.loading.getConfiguration = false;
+      this.loading.configureModule = false;
     },
     getConfigurationCompleted(taskContext, taskResult) {
       const config = taskResult.output;
-      this.config = config;
       this.configuredHost = config.host;
       this.configuredUsername = config.admin_username || "admin";
       this.sshPort = config.ssh_port;
       this.sshAuthorizedKeys = config.ssh_authorized_keys;
+      this.isRouteConfigured = config.route_configured;
       this.loading.getConfiguration = false;
-      this.focusElement("ssh_authorized_keys");
+      if (this.isFirstLoad && this.canSave) {
+        this.$nextTick(() => this.focusElement("ssh_authorized_keys"));
+      }
+      this.isFirstLoad = false;
     },
     configureModuleValidationFailed(validationErrors) {
       this.loading.configureModule = false;
@@ -207,12 +228,24 @@ export default {
         }
       }
     },
-    async configureModule() {
-      if (!this.config) {
+    configureModule() {
+      if (!this.canSave) {
         return;
       }
       this.clearErrors(this);
       this.loading.configureModule = true;
+      // configure-module resets absent fields: read them again right before sending,
+      // so a change saved meanwhile from Settings is not reverted
+      this.getConfiguration(this.sendKeys);
+    },
+    async sendKeys(taskContext, taskResult) {
+      const config = taskResult.output;
+      this.loading.getConfiguration = false;
+      if (!config.route_configured) {
+        this.isRouteConfigured = false;
+        this.loading.configureModule = false;
+        return;
+      }
       const taskAction = "configure-module";
       const eventId = this.getUuid();
       this.core.$root.$once(
@@ -230,14 +263,14 @@ export default {
 
       // no admin_password: the current one is kept
       const data = {
-        host: this.config.host,
-        lets_encrypt: this.config.lets_encrypt,
-        admin_username: this.config.admin_username,
+        host: config.host,
+        lets_encrypt: config.lets_encrypt,
+        admin_username: config.admin_username,
         ssh_authorized_keys: this.sshAuthorizedKeys,
-        mail_notify: this.config.mail_notify,
-        mail_to: this.config.mail_to,
-        mail_from: this.config.mail_from,
-        backup_downloads: this.config.backup_downloads,
+        mail_notify: config.mail_notify,
+        mail_to: config.mail_to,
+        mail_from: config.mail_from,
+        backup_downloads: config.backup_downloads,
       };
 
       const res = await to(

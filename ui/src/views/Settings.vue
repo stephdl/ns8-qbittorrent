@@ -205,15 +205,8 @@
               :label="$t('settings.backup_downloads')"
               v-model="isBackupDownloadsEnabled"
               :disabled="stillLoading"
-              class="mg-bottom"
+              class="mg-bottom-sm"
             >
-              <template #tooltip>
-                {{
-                  isBackupDownloadsEnabled
-                    ? $t("settings.backup_downloads_on_description")
-                    : $t("settings.backup_downloads_off_description")
-                }}
-              </template>
               <template slot="text-left">{{
                 $t("settings.disabled")
               }}</template>
@@ -221,6 +214,14 @@
                 $t("settings.enabled")
               }}</template>
             </NsToggle>
+            <!-- visible on purpose: the size and the recheck after a restore matter before saving -->
+            <p class="mg-bottom section-text helper">
+              {{
+                isBackupDownloadsEnabled
+                  ? $t("settings.backup_downloads_on_description")
+                  : $t("settings.backup_downloads_off_description")
+              }}
+            </p>
             <NsInlineNotification
               v-if="error.configureModule"
               kind="error"
@@ -636,6 +637,15 @@ export default {
 
 .mg-bottom-md {
   margin-bottom: $spacing-05;
+}
+
+.mg-bottom-sm {
+  margin-bottom: $spacing-03;
+}
+
+.helper {
+  @include type-style("helper-text-01");
+  color: $text-02;
 }
 
 .mg-top {
