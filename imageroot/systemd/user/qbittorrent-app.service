@@ -1,0 +1,35 @@
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+[Unit]
+Description=Podman qbittorrent-app.service
+BindsTo=qbittorrent.service
+After=qbittorrent.service
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=%S/state/environment
+EnvironmentFile=-%t/qbittorrent-ports.env
+Restart=always
+TimeoutStopSec=70
+ExecStartPre=/bin/rm -f %t/qbittorrent-app.pid %t/qbittorrent-app.ctr-id
+ExecStartPre=-runagent discover-smarthost
+ExecStartPre=runagent qbittorrent-apply-config
+ExecStart=/usr/bin/podman run --conmon-pidfile %t/qbittorrent-app.pid \
+    --cidfile %t/qbittorrent-app.ctr-id --cgroups=no-conmon \
+    --pod-id-file %t/qbittorrent.pod-id --replace -d --name qbittorrent-app \
+    --env=QBT_LEGAL_NOTICE=confirm \
+    --env=QBT_WEBUI_PORT=${WEBUI_PORT} \
+    --env=QBT_TORRENTING_PORT=${TORRENT_PORT} \
+    --volume=qbittorrent-config:/config:z \
+    --volume=downloads:/downloads:z \
+    ${QBITTORRENT_NOX_IMAGE}
+ExecStop=/usr/bin/podman stop --ignore -t 30 --cidfile %t/qbittorrent-app.ctr-id
+ExecStopPost=/usr/bin/podman rm --ignore -f --cidfile %t/qbittorrent-app.ctr-id
+PIDFile=%t/qbittorrent-app.pid
+Type=forking
+
+[Install]
+WantedBy=default.target

@@ -1,35 +1,64 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "title": "Configure kickstart",
-    "$id": "http://nethserver.org/json-schema/task/input/kickstart/configure-module",
-    "description": "Configure kickstart",
+    "title": "Configure qBittorrent",
+    "$id": "http://nethserver.org/json-schema/task/input/qbittorrent/configure-module",
+    "description": "Configure qBittorrent",
     "examples": [
         {
-            "host": "kickstart.domain.org",
-            "http2https": true,
-            "lets_encrypt": true
+            "host": "torrent.example.org",
+            "lets_encrypt": true,
+            "admin_username": "admin",
+            "admin_password": "Secret-Pass-12",
+            "mail_notify": true,
+            "mail_to": "admin@example.org",
+            "mail_from": "",
+            "backup_downloads": false,
+            "ssh_authorized_keys": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl user@example.org"
         }
     ],
     "type": "object",
-    "required": [
-        "host"
-    ],
+    "required": ["host", "admin_username"],
     "properties": {
         "host": {
             "type": "string",
-            "description": "Host name for the application, like 'kickstart.domain.org'",
-            "format": "hostname",
+            "description": "Host name of the WebUI, like 'torrent.example.org'",
+            "format": "idn-hostname",
             "pattern": "\\."
         },
         "lets_encrypt": {
             "type": "boolean",
-            "title": "Let's Encrypt certificate",
-            "description": "Request a valid Let's Encrypt certificate."
+            "description": "Request a valid Let's Encrypt certificate"
         },
-        "http2https": {
+        "admin_username": {
+            "type": "string",
+            "description": "Login name of the WebUI and of the file page",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{2,31}$"
+        },
+        "admin_password": {
+            "type": "string",
+            "description": "New password of the WebUI and of the file page, 12 characters or more. Empty keeps the current one."
+        },
+        "mail_notify": {
             "type": "boolean",
-            "title": "HTTP to HTTPS redirection",
-            "description": "Redirect all the HTTP requests to HTTPS"
+            "description": "Send a mail through the cluster smarthost when a download ends"
+        },
+        "mail_to": {
+            "type": "string",
+            "anyOf": [{"maxLength": 0}, {"format": "email"}]
+        },
+        "mail_from": {
+            "type": "string",
+            "description": "Sender address. Empty means noreply@<host>.",
+            "anyOf": [{"maxLength": 0}, {"format": "email"}]
+        },
+        "backup_downloads": {
+            "type": "boolean",
+            "description": "Copy the downloads volume in the cluster backup"
+        },
+        "ssh_authorized_keys": {
+            "type": "string",
+            "maxLength": 65536,
+            "description": "Public SSH keys allowed to fetch the downloads with rsync, one per line. Absent keeps the current ones."
         }
     }
 }

@@ -1,0 +1,35 @@
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+[Unit]
+Description=Podman dufs-app.service
+BindsTo=qbittorrent.service
+After=qbittorrent.service qbittorrent-app.service
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=%S/state/environment
+EnvironmentFile=-%t/qbittorrent-ports.env
+Restart=always
+TimeoutStopSec=70
+ExecStartPre=/bin/rm -f %t/dufs-app.pid %t/dufs-app.ctr-id
+ExecStartPre=runagent write-dufs-env %t/dufs-auth.env
+# Same uid as qBittorrent, so the downloaded files can be deleted.
+# No upload and no rename: only list, download and delete.
+ExecStart=/usr/bin/podman run --conmon-pidfile %t/dufs-app.pid \
+    --cidfile %t/dufs-app.ctr-id --cgroups=no-conmon \
+    --pod-id-file %t/qbittorrent.pod-id --replace -d --name dufs-app \
+    --user=1000:1000 \
+    --env-file=%t/dufs-auth.env \
+    --volume=downloads:/srv:z \
+    ${DUFS_IMAGE} --bind 0.0.0.0 --port ${FILES_PORT} --path-prefix /files \
+    --allow-delete --allow-archive --allow-search /srv
+ExecStop=/usr/bin/podman stop --ignore -t 10 --cidfile %t/dufs-app.ctr-id
+ExecStopPost=/usr/bin/podman rm --ignore -f --cidfile %t/dufs-app.ctr-id
+PIDFile=%t/dufs-app.pid
+Type=forking
+
+[Install]
+WantedBy=default.target

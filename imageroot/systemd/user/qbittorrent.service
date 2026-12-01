@@ -1,0 +1,43 @@
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+[Unit]
+Description=Podman qbittorrent.service
+Requires=qbittorrent-app.service dufs-app.service rsync-app.service
+Before=qbittorrent-app.service dufs-app.service rsync-app.service
+
+[Service]
+Environment=PODMAN_SYSTEMD_UNIT=%n
+EnvironmentFile=%S/state/environment
+EnvironmentFile=-%t/qbittorrent-ports.env
+Restart=always
+TimeoutStopSec=70
+ExecStartPre=/bin/rm -f %t/qbittorrent.pid %t/qbittorrent.pod-id
+ExecStartPre=runagent write-ports-env %t/qbittorrent-ports.env
+ExecStartPre=/usr/bin/podman volume create --ignore downloads
+# podman gives an empty volume the owner of the mount point at each mount, root here.
+# The temp directory of qBittorrent makes it non-empty, so the owner stays.
+ExecStartPre=/usr/bin/podman unshare sh -c 'd="$(podman volume inspect downloads --format "{{.Mountpoint}}")" && chown 1000:1000 "$d" && install -d -o 1000 -g 1000 "$d/temp"'
+# The WebUI listens on the same port inside and outside the pod: qBittorrent
+# rejects a Host header whose port differs from its own
+ExecStartPre=/usr/bin/podman pod create --infra-conmon-pidfile %t/qbittorrent.pid \
+    --pod-id-file %t/qbittorrent.pod-id \
+    --name qbittorrent \
+    --hostname ${TRAEFIK_HOST} \
+    --network=pasta:--map-host-loopback,10.0.2.2 \
+    --publish 127.0.0.1:${WEBUI_PORT}:${WEBUI_PORT} \
+    --publish 127.0.0.1:${FILES_PORT}:${FILES_PORT} \
+    --publish ${TORRENT_PORT}:${TORRENT_PORT}/tcp \
+    --publish ${TORRENT_PORT}:${TORRENT_PORT}/udp \
+    --publish ${SSH_PORT}:${SSH_PORT}/tcp \
+    --replace
+ExecStart=/usr/bin/podman pod start --pod-id-file %t/qbittorrent.pod-id
+ExecStop=/usr/bin/podman pod stop --ignore --pod-id-file %t/qbittorrent.pod-id -t 10
+ExecStopPost=/usr/bin/podman pod rm --ignore -f --pod-id-file %t/qbittorrent.pod-id
+PIDFile=%t/qbittorrent.pid
+Type=forking
+
+[Install]
+WantedBy=default.target

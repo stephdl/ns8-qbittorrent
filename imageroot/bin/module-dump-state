@@ -1,21 +1,15 @@
-#!/bin/bash
+#!/usr/bin/env python3
 
 #
-# Copyright (C) 2022 Nethesis S.r.l.
+# Copyright (C) 2026 Nethesis S.r.l.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-set -e
+# Run by the core before the cluster backup, which reads state-exclude.conf right after.
+# Rewritten here too, so a backup that follows an update-module still honours the setting.
 
-if ! systemctl --user -q is-active kickstart.service; then
-    exit 0
-fi
+import os
 
-podman exec mariadb-app mysqldump \
-        --databases kickstart \
-        --default-character-set=utf8mb4 \
-        --skip-dump-date \
-        --ignore-table=mysql.event \
-        --single-transaction \
-        --quick \
-        --add-drop-table  > kickstart.sql
+import qbittorrent_module as qm
+
+qm.write_state_exclude(os.getenv("BACKUP_DOWNLOADS") == "True")

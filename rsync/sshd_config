@@ -1,0 +1,13 @@
+# Keys only, one account, read-only rsync of /downloads and nothing else
+HostKey /etc/ssh/keys/ssh_host_ed25519_key
+HostKey /etc/ssh/keys/ssh_host_rsa_key
+AuthorizedKeysFile /etc/ssh/authorized_keys
+AllowUsers admin
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+DisableForwarding yes
+PermitTTY no
+PermitUserRC no
+PermitUserEnvironment no
+ForceCommand /usr/bin/rrsync -ro /downloads

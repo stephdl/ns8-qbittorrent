@@ -1,26 +1,33 @@
 #!/usr/bin/env python3
 
 #
-# Copyright (C) 2022 Nethesis S.r.l.
+# Copyright (C) 2026 Nethesis S.r.l.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-#
-# Read configuration
-#
-
+import json
 import os
 import sys
-import json
+
 import agent
+import qbittorrent_module as qm
 
-# Prepare return variable
-config = {}
+rdb = agent.redis_connect(use_replica=True)
+smarthost = agent.get_smarthost_settings(rdb)
+route = qm.own_route()
 
-# Read current configuration from the environment file
-config["host"] = os.getenv("TRAEFIK_HOST","")
-config["http2https"] = os.getenv("TRAEFIK_HTTP2HTTPS") == "True"
-config["lets_encrypt"] = agent.get_route(os.environ['MODULE_ID']).get('lets_encrypt', False)
-
-# Dump the configuration to stdout
-json.dump(config, fp=sys.stdout)
+json.dump({
+    "host": os.getenv("TRAEFIK_HOST", ""),
+    "lets_encrypt": route.get("lets_encrypt", False),
+    "route_configured": bool(route),
+    "admin_username": os.getenv("ADMIN_USERNAME", "admin"),
+    "admin_password_set": qm.webui_password_set(),
+    "torrent_port": qm.ports()["torrent"],
+    "ssh_port": qm.ports()["ssh"],
+    "ssh_authorized_keys": qm.read_ssh_keys(),
+    "mail_notify": os.getenv("MAIL_NOTIFY") == "True",
+    "mail_to": os.getenv("MAIL_TO", ""),
+    "mail_from": os.getenv("MAIL_FROM", ""),
+    "backup_downloads": os.getenv("BACKUP_DOWNLOADS") == "True",
+    "smarthost_enabled": bool(smarthost["enabled"]),
+}, fp=sys.stdout)

@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+import os
+
+import agent
+
+# The password hashes came back with state/secrets
+retval = agent.tasks.run(agent_id=os.environ["AGENT_ID"], action="configure-module", data={
+    "host": os.environ["TRAEFIK_HOST"],
+    # The host may not point to this node yet: a failed ACME request would fail the whole task
+    "lets_encrypt": False,
+    "admin_username": os.getenv("ADMIN_USERNAME", "admin"),
+    "mail_notify": os.getenv("MAIL_NOTIFY") == "True",
+    "mail_to": os.getenv("MAIL_TO", ""),
+    "mail_from": os.getenv("MAIL_FROM", ""),
+    "backup_downloads": os.getenv("BACKUP_DOWNLOADS") == "True",
+})
+agent.assert_exp(retval["exit_code"] == 0, "The configure-module subtask failed!")

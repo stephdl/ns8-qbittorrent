@@ -1,35 +1,120 @@
 {
-    "common": {
-        "required": "Obrigatório",
-        "work_in_progress": "Em progresso",
-        "processing": "Procesando..."
-    },
-    "status": {
-        "services": "Serviço | Serviços",
-        "app_instance": "Instância do aplicativo",
-        "title": "Estado"
-    },
-    "error": {
-        "403": "Operation not authorized",
-        "401": "Invalid authentication",
-        "generic_error": "Something went wrong",
-        "error": "Error",
-        "network_timeout": "Network timeout",
-        "404": "Resource not found",
-        "network_error": "Network error",
-        "validation_error": "Validation error"
-    },
-    "about": {
-        "title": "About"
-    },
-    "action": {
-        "list-backup-repositories": "List backup repositories",
-        "list-backups": "List backups"
-    },
-    "task": {
-        "cannot_create_task": "Cannot create task {action}"
-    },
-    "settings": {
-        "title": "Settings"
-    }
+  "common": {
+    "required": "Obrigatório",
+    "work_in_progress": "Trabalho em andamento",
+    "processing": "Processando...",
+    "loading": "Carregando..."
+  },
+  "status": {
+    "title": "Estado",
+    "app_instance": "Instância da aplicação",
+    "services": "Serviço | Serviços",
+    "app_images": "Imagem da aplicação | Imagens da aplicação",
+    "app_volumes": "Volume da aplicação | Volumes da aplicação",
+    "installation_node": "Nó de instalação",
+    "node": "Nó",
+    "name": "Nome",
+    "size": "Tamanho",
+    "created": "Criado",
+    "mount": "Ponto de montagem",
+    "no_services": "Nenhum serviço",
+    "no_images": "Nenhuma imagem",
+    "no_volumes": "Nenhum volume",
+    "not_configured": "Não configurado",
+    "open_webapp": "Abrir o qBittorrent",
+    "configure": "Configurar",
+    "application": "Aplicação",
+    "restart_application": "Reiniciar a aplicação",
+    "restart_module_warning": "Tem a certeza de que quer reiniciar {name}? O serviço ficará indisponível durante alguns instantes.",
+    "go_to_node_details": "Ver os detalhes do nó",
+    "failed_services": "Serviços com falha",
+    "all_services_running": "Todos os serviços estão em execução",
+    "search_images": "Procurar imagens",
+    "search_volumes": "Procurar volumes",
+    "webui": "Interface web do qBittorrent",
+    "file_browser": "Arquivos baixados",
+    "file_browser_description": "Baixe ou exclua os arquivos concluídos. Eles pedem o mesmo nome de usuário e a mesma senha do qBittorrent.",
+    "open_file_browser": "Abrir os arquivos"
+  },
+  "settings": {
+    "title": "Configurações",
+    "configure_instance": "Configurar {instance}",
+    "save": "Salvar",
+    "enabled": "Ativado",
+    "disabled": "Desativado",
+    "configuring": "Configurando",
+    "instance_configuration": "Configurar {instance}",
+    "domain_already_used_in_traefik": "Domínio já usado no Traefik",
+    "web_access": "Acesso web",
+    "admin_account": "Administrador",
+    "admin_account_info_title": "Uma conta para o qBittorrent e os arquivos",
+    "notifications": "Notificações por e-mail",
+    "smarthost_disabled_title": "Notificações por e-mail desativadas",
+    "smarthost_disabled_description": "O qBittorrent envia e-mails pelo smarthost do cluster, que não está configurado. Configure-o para receber um e-mail ao terminar um download.",
+    "go_to_smarthost": "Configurar o smarthost",
+    "mail_from": "Endereço do remetente (opcional)",
+    "no_route_title": "Esta instância não tem endereço web",
+    "admin_username": "Nome de usuário",
+    "admin_username_helper": "De 3 a 32 letras, números, pontos, hífens ou sublinhados, começando com uma letra ou um número",
+    "admin_username_invalid": "Use de 3 a 32 letras, números, pontos, hífens ou sublinhados, começando com uma letra ou um número. Nomes de sistema como root não são permitidos.",
+    "change_admin_password": "Alterar a senha",
+    "admin_password": "Senha",
+    "admin_password_confirm": "Confirmar a senha",
+    "admin_password_too_weak": "Use pelo menos 12 caracteres com minúsculas, maiúsculas, um número e um símbolo",
+    "admin_password_mismatch": "As senhas não coincidem",
+    "admin_password_required": "Escolha uma senha",
+    "qbittorrent_fqdn": "Nome de host do qBittorrent",
+    "qbittorrent_fqdn_helper": "Os arquivos ficam no caminho /files do mesmo host",
+    "admin_account_info_description": "O mesmo nome de usuário e a mesma senha abrem a interface web do qBittorrent e a página de arquivos em /files.",
+    "network": "Rede",
+    "torrent_port": "Porta torrent",
+    "torrent_port_helper": "Atribuída pelo core, aberta em TCP e UDP neste nó. Encaminhe-a no seu roteador, ou os pares não conseguem alcançar você.",
+    "rsync": "Buscar com rsync",
+    "ssh_authorized_keys": "Chaves SSH autorizadas",
+    "ssh_authorized_keys_helper": "Uma chave pública por linha. Essas chaves só podem baixar os arquivos com rsync, somente leitura.",
+    "ssh_key_invalid": "A chave não é uma chave pública SSH válida",
+    "rsync_command_title": "A porta {port} está aberta no nó. A partir do seu servidor:",
+    "mail_notify": "E-mail ao terminar um download",
+    "mail_notify_tooltip": "O qBittorrent envia o e-mail pelo smarthost do cluster",
+    "mail_to": "Destinatário",
+    "mail_to_required": "Digite o endereço do destinatário",
+    "mail_from_helper": "Vazio significa noreply seguido do nome de host",
+    "backup": "Backup",
+    "backup_downloads": "Incluir os arquivos baixados no backup",
+    "backup_downloads_on_title": "Os downloads estão no backup do cluster",
+    "backup_downloads_on_description": "O backup pode ficar grande. Uma restauração traz os arquivos de volta com os torrents.",
+    "backup_downloads_off_title": "Os downloads ficam fora do backup do cluster",
+    "backup_downloads_off_description": "O backup guarda as configurações e a lista de torrents. Após uma restauração, execute Forçar nova verificação nos torrents e eles serão baixados de novo.",
+    "no_route_description": "Esta instância foi clonada ou restaurada. Altere o nome de host e salve, para que ela não use a rota da instância de origem."
+  },
+  "about": {
+    "title": "Sobre"
+  },
+  "task": {
+    "cannot_create_task": "Não é possível criar a tarefa {action}"
+  },
+  "action": {
+    "get-status": "Obter o estado",
+    "get-configuration": "Obter a configuração",
+    "configure-module": "Configurar o módulo",
+    "get-module-info": "Obter as informações do módulo",
+    "get-name": "Obter o nome",
+    "list-backup-repositories": "Listar os repositórios de backup",
+    "list-backups": "Listar os backups",
+    "list-installed-modules": "Listar os módulos instalados",
+    "restart-module": "Reiniciar o módulo"
+  },
+  "error": {
+    "error": "Erro",
+    "generic_error": "Algo correu mal",
+    "validation_error": "Erro de validação",
+    "network_error": "Erro de rede",
+    "network_timeout": "Tempo limite da rede esgotado",
+    "401": "Autenticação inválida",
+    "403": "Operação não autorizada",
+    "404": "Recurso não encontrado",
+    "cannot_retrieve_module_info": "Não é possível obter as informações do módulo",
+    "cannot_retrieve_installed_modules": "Não é possível obter os módulos instalados",
+    "cannot_retrieve_configuration": "Não é possível obter a configuração"
+  }
 }
