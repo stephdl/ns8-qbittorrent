@@ -65,6 +65,10 @@ def main():
     webui_port = str(qm.ports()["webui"])
     torrent_port = str(qm.ports()["torrent"])
 
+    # On a new profile this file exists before the image entrypoint runs, so the
+    # entrypoint skips its default file and the 9999 that turns off the legacy migrations
+    if not conf.has_option("Meta", "MigrationVersion"):
+        put("Meta", "MigrationVersion", "9999")
     put("LegalNotice", "Accepted", "true")
     put("BitTorrent", "Session\\DefaultSavePath", "/downloads")
     put("BitTorrent", "Session\\TempPath", "/downloads/temp")
