@@ -27,7 +27,7 @@ flowchart LR
     Q & D & R --- V
 ```
 
-The core gives four TCP ports through `TCP_PORTS`, in this order: WebUI, file page, default
+The core gives four TCP ports through `TCP_PORTS`, in this order: WebUI, file page,
 torrent port, SSH. The WebUI and the file page listen on `127.0.0.1`, behind Traefik. The
 torrent port, in TCP and UDP, and the SSH port are open in the firewall, in the service
 named after the instance.
@@ -35,8 +35,8 @@ named after the instance.
 The module never stores these ports in its environment: the core owns them and gives new ones
 on restore and clone. Each action splits `TCP_PORTS` with `qm.ports()`. At each start of the
 pod, `write-ports-env` writes them to the runtime file `%t/qbittorrent-ports.env`, which the
-units read. Only a torrent port picked by hand is stored, as `TORRENT_PORT`, because it is a
-setting. Setting it back to the default port removes it.
+units read. The torrent port cannot be changed: a port picked by hand would not be reserved
+with the core, which could later give it to another module.
 
 The pod uses the pasta network with `--map-host-loopback`: the node loopback is `10.0.2.2`
 inside the pod, so qBittorrent reaches a smarthost on the node.
@@ -116,9 +116,8 @@ out `volumes/downloads` unless `BACKUP_DOWNLOADS` is on. `volumes/downloads/temp
 left out.
 
 `restore-module` copies back the host, the user name, Let's Encrypt, mail and backup
-settings, then runs `configure-module` with `lets_encrypt` off. It does not copy
-`TORRENT_PORT`: the restored instance uses the torrent port of the core. `clone-module` runs `configure-module` the same
-way and drops `TORRENT_PORT`, since the source still uses it.
+settings, then runs `configure-module` with `lets_encrypt` off. The restored instance uses
+the ports the core gave it. `clone-module` runs `configure-module` the same way.
 
 `configure-module/01validate` compares the host with `TRAEFIK_HOST` before it checks Traefik.
 A restore or a clone keeps the host of the source while the source still holds its route.

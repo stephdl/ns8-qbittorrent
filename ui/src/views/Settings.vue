@@ -152,14 +152,11 @@
               {{ $t("settings.network") }}
             </h4>
             <NsTextInput
-              type="number"
               :label="$t('settings.torrent_port')"
-              v-model.number="torrentPort"
+              :value="String(torrentPort)"
               :helper-text="$t('settings.torrent_port_helper')"
-              :invalid-message="$t(error.torrent_port)"
-              :disabled="stillLoading"
+              readonly
               class="mg-bottom maxwidth"
-              ref="torrent_port"
             />
 
             <!-- rsync over SSH -->
@@ -379,7 +376,6 @@ export default {
         admin_username: "",
         admin_password: "",
         admin_password_confirm: "",
-        torrent_port: "",
         ssh_authorized_keys: "",
         mail_to: "",
         mail_from: "",
@@ -592,10 +588,6 @@ export default {
           this.focusPasswordField = { element: "confirmPassword" };
         }
       }
-      const port = Number(this.torrentPort);
-      if (!Number.isInteger(port) || port < 1024 || port > 65535) {
-        fail("torrent_port", "settings.torrent_port_invalid");
-      }
       if (this.isMailNotifyEnabled && !this.mailTo) {
         fail("mail_to", "common.required");
       }
@@ -648,7 +640,6 @@ export default {
         host: this.host,
         lets_encrypt: this.isLetsEncryptEnabled,
         admin_username: this.adminUsername,
-        torrent_port: Number(this.torrentPort),
         ssh_authorized_keys: this.sshAuthorizedKeys,
         mail_notify: this.isMailNotifyEnabled,
         mail_to: this.isMailNotifyEnabled ? this.mailTo : "",

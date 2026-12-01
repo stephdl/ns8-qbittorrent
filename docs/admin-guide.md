@@ -48,8 +48,6 @@ api-cli run module/qbittorrent1/configure-module --data '{"host": "torrent.examp
   current one. At least 12 characters, with an uppercase letter, a lowercase letter, a
   digit and a symbol. The module stores only its hashes: PBKDF2 for qBittorrent, SHA-512
   crypt for dufs.
-- `torrent_port`: port the peers use, 1024 to 65535, opened in TCP and UDP. Omit it to keep
-  the current port. The module refuses a port that another module of the node holds.
 - `ssh_authorized_keys`: public SSH keys allowed to use rsync, one per line. Omit it to keep
   the current keys, send `""` to remove them all. Lines starting with `#` are ignored. A key
   with options, like `command=`, is refused.
@@ -67,8 +65,8 @@ api-cli run module/qbittorrent1/get-configuration
 ### Torrent port
 
 Forward the torrent port on your router, in TCP and UDP, or peers cannot reach you and the
-downloads stay slow. The port from the core is in the 20000 to 45000 range. To use another
-one, set `torrent_port`.
+downloads stay slow. The core gives the port, and it cannot be changed. Read it in
+Settings or in `get-configuration`.
 
 ## Fetch the downloads with rsync
 

@@ -9,7 +9,6 @@
             "lets_encrypt": true,
             "admin_username": "admin",
             "admin_password": "Secret-Pass-12",
-            "torrent_port": 20002,
             "mail_notify": true,
             "mail_to": "admin@example.org",
             "mail_from": "",
@@ -38,12 +37,6 @@
         "admin_password": {
             "type": "string",
             "description": "New password of the WebUI and of the file page, 12 characters or more. Empty keeps the current one."
-        },
-        "torrent_port": {
-            "type": "integer",
-            "minimum": 1024,
-            "maximum": 65535,
-            "description": "Port peers use to reach the client, opened in TCP and UDP"
         },
         "mail_notify": {
             "type": "boolean",

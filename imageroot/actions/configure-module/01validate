@@ -43,15 +43,6 @@ for line in qm.ssh_key_lines(data.get("ssh_authorized_keys", "")):
 if data.get("mail_notify") and not data.get("mail_to"):
     fail("mail_to", "mail_to_required")
 
-port = data.get("torrent_port")
-if port is not None and port != qm.ports()["torrent"]:
-    rdb = agent.redis_connect(use_replica=True)
-    owner = qm.ports_of_other_modules(rdb, os.environ["MODULE_ID"], os.environ["NODE_ID"]).get(port)
-    if owner:
-        fail("torrent_port", "torrent_port_used_by_module", str(port))
-    elif port in (qm.ports()["webui"], qm.ports()["files"], qm.ports()["ssh"]) or qm.port_is_bound(port):
-        fail("torrent_port", "torrent_port_in_use", str(port))
-
 if errors:
     agent.set_status("validation-failed")
     json.dump(errors, fp=sys.stdout)

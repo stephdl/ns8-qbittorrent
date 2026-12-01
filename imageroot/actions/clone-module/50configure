@@ -9,10 +9,6 @@ import os
 
 import agent
 
-# The password hash came back with state/secrets. The torrent port stays the one
-# the core gave this instance: the source one may be taken on this node.
-agent.unset_env("TORRENT_PORT")
-
 retval = agent.tasks.run(agent_id=os.environ["AGENT_ID"], action="configure-module", data={
     "host": os.environ["TRAEFIK_HOST"],
     # The host may not point to this node yet: a failed ACME request would fail the whole task

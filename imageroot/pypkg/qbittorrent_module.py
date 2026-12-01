@@ -6,11 +6,9 @@
 import base64
 import ctypes
 import ctypes.util
-import errno
 import hashlib
 import os
 import re
-import socket
 
 import agent
 
@@ -98,10 +96,9 @@ def webui_password_set():
 
 
 def ports():
-    """Split TCP_PORTS of the core. A torrent port set by the user replaces the default one."""
+    """Split TCP_PORTS of the core. Only the core allocates ports, so no other module can get them."""
     webui, files, torrent, ssh = (int(p) for p in os.environ["TCP_PORTS"].split(",")[:4])
-    return {"webui": webui, "files": files, "ssh": ssh,
-            "torrent": int(os.environ.get("TORRENT_PORT") or torrent)}
+    return {"webui": webui, "files": files, "torrent": torrent, "ssh": ssh}
 
 
 def write_ports_env(path):
@@ -111,36 +108,6 @@ def write_ports_env(path):
         fp.write(f"WEBUI_PORT={p['webui']}\nFILES_PORT={p['files']}\n"
                  f"TORRENT_PORT={p['torrent']}\nSSH_PORT={p['ssh']}\n")
     os.replace(path + ".tmp", path)
-
-
-def ports_of_other_modules(rdb, module_id, node_id):
-    """Map each TCP or UDP port that another module of this node holds to that module."""
-    taken = {}
-    for key in rdb.scan_iter("module/*/environment"):
-        other = key.split("/")[1]
-        if other == module_id:
-            continue
-        env_node, tcp, udp, torrent = rdb.hmget(key, "NODE_ID", "TCP_PORTS", "UDP_PORTS", "TORRENT_PORT")
-        if env_node != str(node_id):
-            continue
-        for value in (tcp, udp, torrent):
-            for port in (value or "").split(","):
-                if port.strip().isdigit():
-                    taken[int(port)] = other
-    return taken
-
-
-def port_is_bound(port):
-    """True when a process of the node already listens on the port, in TCP or in UDP."""
-    for kind in (socket.SOCK_STREAM, socket.SOCK_DGRAM):
-        with socket.socket(socket.AF_INET, kind) as sock:
-            try:
-                sock.bind(("0.0.0.0", port))
-            except OSError as ex:
-                if ex.errno in (errno.EADDRINUSE, errno.EACCES):
-                    return True
-                raise
-    return False
 
 
 def own_route():
