@@ -34,7 +34,11 @@
     "webui": "Interface web do qBittorrent",
     "file_browser": "Ficheiros transferidos",
     "file_browser_description": "Transfira ou elimine os ficheiros terminados. Pedem o mesmo nome de utilizador e a mesma palavra-passe que o qBittorrent.",
-    "open_file_browser": "Abrir os ficheiros"
+    "open_file_browser": "Abrir os ficheiros",
+    "network": "Rede",
+    "network_description": "Portas a reencaminhar no seu router",
+    "torrent_port_row": "Porta torrent {port} (TCP e UDP)",
+    "ssh_port_row": "Porta SSH {port} (TCP, para rsync)"
   },
   "settings": {
     "title": "Definições",
@@ -47,7 +51,6 @@
     "domain_already_used_in_traefik": "Domínio já usado no Traefik",
     "web_access": "Acesso web",
     "admin_account": "Administrador",
-    "admin_account_info_title": "Uma conta para o qBittorrent e os ficheiros",
     "notifications": "Notificações por email",
     "smarthost_disabled_title": "Notificações por email desativadas",
     "smarthost_disabled_description": "O qBittorrent envia emails através do smarthost do cluster, que não está configurado. Configure-o para receber um email no fim de uma transferência.",
@@ -66,14 +69,6 @@
     "qbittorrent_fqdn": "Nome de anfitrião do qBittorrent",
     "qbittorrent_fqdn_helper": "Os ficheiros estão no caminho /files do mesmo anfitrião",
     "admin_account_info_description": "O mesmo nome de utilizador e a mesma palavra-passe abrem a interface web do qBittorrent e a página dos ficheiros em /files.",
-    "network": "Rede",
-    "torrent_port": "Porta torrent",
-    "torrent_port_helper": "Atribuída pelo core, aberta em TCP e UDP neste nó. Reencaminhe-a no seu router, ou os pares não o conseguem alcançar.",
-    "rsync": "Obter com rsync",
-    "ssh_authorized_keys": "Chaves SSH autorizadas",
-    "ssh_authorized_keys_helper": "Uma chave pública por linha. Estas chaves só podem transferir os ficheiros com rsync, só de leitura.",
-    "ssh_key_invalid": "A chave não é uma chave pública SSH válida",
-    "rsync_command_title": "A porta {port} está aberta no nó. A partir do seu servidor:",
     "mail_notify": "Email no fim de uma transferência",
     "mail_notify_tooltip": "O qBittorrent envia o email através do smarthost do cluster",
     "mail_to": "Destinatário",
@@ -81,11 +76,22 @@
     "mail_from_helper": "Vazio significa noreply seguido do nome de anfitrião",
     "backup": "Cópia de segurança",
     "backup_downloads": "Incluir os ficheiros transferidos na cópia",
-    "backup_downloads_on_title": "As transferências estão na cópia de segurança do cluster",
     "backup_downloads_on_description": "A cópia pode ficar grande. Um restauro devolve os ficheiros com os torrents.",
-    "backup_downloads_off_title": "As transferências ficam fora da cópia de segurança do cluster",
     "backup_downloads_off_description": "A cópia guarda as definições e a lista de torrents. Depois de um restauro, execute Forçar nova verificação nos torrents e eles serão transferidos de novo.",
     "no_route_description": "Esta instância foi clonada ou restaurada. Altere o nome de anfitrião e guarde, para que não use a rota da instância de origem."
+  },
+  "rsync": {
+    "title": "Rsync",
+    "description": "Obtenha os ficheiros transferidos a partir de outro servidor com rsync sobre SSH. Adicione as chaves públicas que se podem ligar. Só podem ler os ficheiros.",
+    "ssh_authorized_keys": "Chaves SSH autorizadas",
+    "ssh_authorized_keys_helper": "Uma chave pública por linha",
+    "ssh_key_invalid": "A chave não é uma chave pública SSH válida",
+    "ssh_port": "Porta SSH",
+    "ssh_port_helper": "Aberta neste nó. Reencaminhe-a no seu router para chegar ao rsync a partir do exterior.",
+    "command": "Comando a executar no seu servidor",
+    "configure_host_first": "Defina o nome do anfitrião nas Definições antes de usar o rsync.",
+    "no_route_description": "Esta instância ainda não tem rota web, como após uma clonagem ou um restauro. Guarde primeiro o nome do anfitrião nas Definições e depois adicione as chaves.",
+    "go_to_settings": "Ir para as Definições"
   },
   "about": {
     "title": "Acerca de"

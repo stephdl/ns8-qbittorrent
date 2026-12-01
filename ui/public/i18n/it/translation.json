@@ -34,7 +34,11 @@
     "webui": "Interfaccia web di qBittorrent",
     "file_browser": "File scaricati",
     "file_browser_description": "Scarica o elimina i file completati. Chiedono lo stesso nome utente e la stessa password di qBittorrent.",
-    "open_file_browser": "Apri i file"
+    "open_file_browser": "Apri i file",
+    "network": "Rete",
+    "network_description": "Porte da inoltrare sul router",
+    "torrent_port_row": "Porta torrent {port} (TCP e UDP)",
+    "ssh_port_row": "Porta SSH {port} (TCP, per rsync)"
   },
   "settings": {
     "title": "Impostazioni",
@@ -47,7 +51,6 @@
     "domain_already_used_in_traefik": "Dominio già usato in Traefik",
     "web_access": "Accesso web",
     "admin_account": "Amministratore",
-    "admin_account_info_title": "Un account per qBittorrent e i file",
     "notifications": "Notifiche email",
     "smarthost_disabled_title": "Notifiche email disabilitate",
     "smarthost_disabled_description": "qBittorrent invia le email tramite lo smarthost del cluster, che non è configurato. Configuralo per ricevere un'email alla fine di un download.",
@@ -66,14 +69,6 @@
     "qbittorrent_fqdn": "Nome host di qBittorrent",
     "qbittorrent_fqdn_helper": "I file sono nel percorso /files dello stesso host",
     "admin_account_info_description": "Lo stesso nome utente e la stessa password aprono l'interfaccia web di qBittorrent e la pagina dei file in /files.",
-    "network": "Rete",
-    "torrent_port": "Porta torrent",
-    "torrent_port_helper": "Assegnata dal core, aperta in TCP e UDP su questo nodo. Inoltrala sul tuo router, altrimenti i peer non possono raggiungerti.",
-    "rsync": "Recupera con rsync",
-    "ssh_authorized_keys": "Chiavi SSH autorizzate",
-    "ssh_authorized_keys_helper": "Una chiave pubblica per riga. Queste chiavi possono solo scaricare i file con rsync, in sola lettura.",
-    "ssh_key_invalid": "La chiave non è una chiave pubblica SSH valida",
-    "rsync_command_title": "La porta {port} è aperta sul nodo. Dal tuo server:",
     "mail_notify": "Email alla fine di un download",
     "mail_notify_tooltip": "qBittorrent invia l'email tramite lo smarthost del cluster",
     "mail_to": "Destinatario",
@@ -81,11 +76,22 @@
     "mail_from_helper": "Vuoto significa noreply seguito dal nome host",
     "backup": "Backup",
     "backup_downloads": "Includi i file scaricati nel backup",
-    "backup_downloads_on_title": "I download sono nel backup del cluster",
     "backup_downloads_on_description": "Il backup può diventare grande. Un ripristino riporta i file insieme ai torrent.",
-    "backup_downloads_off_title": "I download restano fuori dal backup del cluster",
     "backup_downloads_off_description": "Il backup conserva le impostazioni e l'elenco dei torrent. Dopo un ripristino, esegui Forza ricontrollo sui torrent e verranno scaricati di nuovo.",
     "no_route_description": "Questa istanza è stata clonata o ripristinata. Cambia il nome host e salva, così non prende la route dell'istanza di origine."
+  },
+  "rsync": {
+    "title": "Rsync",
+    "description": "Recupera i file scaricati da un altro server con rsync su SSH. Aggiungi le chiavi pubbliche che possono connettersi. Possono solo leggere i file.",
+    "ssh_authorized_keys": "Chiavi SSH autorizzate",
+    "ssh_authorized_keys_helper": "Una chiave pubblica per riga",
+    "ssh_key_invalid": "La chiave non è una chiave pubblica SSH valida",
+    "ssh_port": "Porta SSH",
+    "ssh_port_helper": "Aperta su questo nodo. Inoltrala sul router per raggiungere rsync dall'esterno.",
+    "command": "Comando da eseguire dal tuo server",
+    "configure_host_first": "Imposta il nome host in Impostazioni prima di usare rsync.",
+    "no_route_description": "Questa istanza non ha ancora una rotta web, come dopo una clonazione o un ripristino. Salva prima il nome host in Impostazioni, poi aggiungi le chiavi.",
+    "go_to_settings": "Vai alle impostazioni"
   },
   "about": {
     "title": "Informazioni"

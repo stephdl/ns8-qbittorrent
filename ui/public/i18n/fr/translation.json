@@ -34,7 +34,11 @@
     "webui": "Interface web qBittorrent",
     "file_browser": "Fichiers téléchargés",
     "file_browser_description": "Téléchargez ou supprimez les fichiers terminés. Ils demandent le même nom d'utilisateur et le même mot de passe que qBittorrent.",
-    "open_file_browser": "Ouvrir les fichiers"
+    "open_file_browser": "Ouvrir les fichiers",
+    "network": "Réseau",
+    "network_description": "Ports à rediriger sur votre routeur",
+    "torrent_port_row": "Port torrent {port} (TCP et UDP)",
+    "ssh_port_row": "Port SSH {port} (TCP, pour rsync)"
   },
   "settings": {
     "title": "Paramètres",
@@ -47,7 +51,6 @@
     "domain_already_used_in_traefik": "Domaine déjà utilisé dans Traefik",
     "web_access": "Accès web",
     "admin_account": "Administrateur",
-    "admin_account_info_title": "Un compte pour qBittorrent et les fichiers",
     "notifications": "Notifications par email",
     "smarthost_disabled_title": "Notifications par email désactivées",
     "smarthost_disabled_description": "qBittorrent envoie les mails par le smarthost du cluster, qui n'est pas configuré. Configurez-le pour recevoir un mail à la fin d'un téléchargement.",
@@ -66,14 +69,6 @@
     "qbittorrent_fqdn": "Nom d'hôte de qBittorrent",
     "qbittorrent_fqdn_helper": "Les fichiers sont sous le chemin /files du même hôte",
     "admin_account_info_description": "Le même nom d'utilisateur et le même mot de passe ouvrent l'interface web de qBittorrent et la page des fichiers sous /files.",
-    "network": "Réseau",
-    "torrent_port": "Port torrent",
-    "torrent_port_helper": "Attribué par le core, ouvert en TCP et UDP sur ce nœud. Redirigez-le sur votre routeur, sinon les pairs ne peuvent pas vous joindre.",
-    "rsync": "Récupérer avec rsync",
-    "ssh_authorized_keys": "Clés SSH autorisées",
-    "ssh_authorized_keys_helper": "Une clé publique par ligne. Ces clés peuvent seulement télécharger les fichiers avec rsync, en lecture seule.",
-    "ssh_key_invalid": "La clé n'est pas une clé publique SSH valide",
-    "rsync_command_title": "Le port {port} est ouvert sur le nœud. Depuis votre serveur :",
     "mail_notify": "Mail à la fin d'un téléchargement",
     "mail_notify_tooltip": "qBittorrent envoie le mail par le smarthost du cluster",
     "mail_to": "Destinataire",
@@ -81,11 +76,22 @@
     "mail_from_helper": "Vide signifie noreply suivi du nom d'hôte",
     "backup": "Sauvegarde",
     "backup_downloads": "Sauvegarder les fichiers téléchargés",
-    "backup_downloads_on_title": "Les téléchargements sont dans la sauvegarde du cluster",
     "backup_downloads_on_description": "La sauvegarde peut devenir volumineuse. Une restauration ramène les fichiers avec les torrents.",
-    "backup_downloads_off_title": "Les téléchargements restent hors de la sauvegarde du cluster",
     "backup_downloads_off_description": "La sauvegarde garde les réglages et la liste des torrents. Après une restauration, lancez Forcer la revérification sur les torrents et ils se téléchargent à nouveau.",
     "no_route_description": "Cette instance a été clonée ou restaurée. Changez le nom d'hôte et enregistrez, pour qu'elle ne prenne pas la route de l'instance source."
+  },
+  "rsync": {
+    "title": "Rsync",
+    "description": "Récupérez les fichiers téléchargés depuis un autre serveur avec rsync sur SSH. Ajoutez les clés publiques autorisées à se connecter. Elles peuvent seulement lire les fichiers.",
+    "ssh_authorized_keys": "Clés SSH autorisées",
+    "ssh_authorized_keys_helper": "Une clé publique par ligne",
+    "ssh_key_invalid": "La clé n'est pas une clé publique SSH valide",
+    "ssh_port": "Port SSH",
+    "ssh_port_helper": "Ouvert sur ce nœud. Redirigez-le sur votre routeur pour joindre rsync depuis l'extérieur.",
+    "command": "Commande à lancer depuis votre serveur",
+    "configure_host_first": "Définissez le nom d'hôte dans Paramètres avant d'utiliser rsync.",
+    "no_route_description": "Cette instance n'a pas encore de route web, comme après un clonage ou une restauration. Enregistrez d'abord le nom d'hôte dans Paramètres, puis ajoutez les clés.",
+    "go_to_settings": "Aller aux paramètres"
   },
   "about": {
     "title": "À propos"

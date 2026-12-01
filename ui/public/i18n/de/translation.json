@@ -34,7 +34,11 @@
     "webui": "qBittorrent-Weboberfläche",
     "file_browser": "Heruntergeladene Dateien",
     "file_browser_description": "Laden Sie die fertigen Dateien herunter oder löschen Sie sie. Sie verlangen denselben Benutzernamen und dasselbe Passwort wie qBittorrent.",
-    "open_file_browser": "Dateien öffnen"
+    "open_file_browser": "Dateien öffnen",
+    "network": "Netzwerk",
+    "network_description": "Auf Ihrem Router weiterzuleitende Ports",
+    "torrent_port_row": "Torrent-Port {port} (TCP und UDP)",
+    "ssh_port_row": "SSH-Port {port} (TCP, für rsync)"
   },
   "settings": {
     "title": "Einstellungen",
@@ -47,7 +51,6 @@
     "domain_already_used_in_traefik": "Domain wird in Traefik bereits verwendet",
     "web_access": "Webzugriff",
     "admin_account": "Administrator",
-    "admin_account_info_title": "Ein Konto für qBittorrent und die Dateien",
     "notifications": "E-Mail-Benachrichtigungen",
     "smarthost_disabled_title": "E-Mail-Benachrichtigungen deaktiviert",
     "smarthost_disabled_description": "qBittorrent versendet E-Mails über den Smarthost des Clusters, der nicht konfiguriert ist. Konfigurieren Sie ihn, um am Ende eines Downloads eine E-Mail zu erhalten.",
@@ -66,14 +69,6 @@
     "qbittorrent_fqdn": "Hostname von qBittorrent",
     "qbittorrent_fqdn_helper": "Die Dateien liegen unter dem Pfad /files desselben Hosts",
     "admin_account_info_description": "Derselbe Benutzername und dasselbe Passwort öffnen die Weboberfläche von qBittorrent und die Dateiseite unter /files.",
-    "network": "Netzwerk",
-    "torrent_port": "Torrent-Port",
-    "torrent_port_helper": "Vom Core vergeben, auf diesem Knoten in TCP und UDP geöffnet. Leiten Sie ihn auf Ihrem Router weiter, sonst erreichen Sie keine Peers.",
-    "rsync": "Mit rsync abrufen",
-    "ssh_authorized_keys": "Autorisierte SSH-Schlüssel",
-    "ssh_authorized_keys_helper": "Ein öffentlicher Schlüssel pro Zeile. Diese Schlüssel können die Dateien nur mit rsync herunterladen, schreibgeschützt.",
-    "ssh_key_invalid": "Der Schlüssel ist kein gültiger öffentlicher SSH-Schlüssel",
-    "rsync_command_title": "Port {port} ist auf dem Knoten offen. Von Ihrem Server aus:",
     "mail_notify": "E-Mail am Ende eines Downloads",
     "mail_notify_tooltip": "qBittorrent versendet die E-Mail über den Smarthost des Clusters",
     "mail_to": "Empfänger",
@@ -81,11 +76,22 @@
     "mail_from_helper": "Leer bedeutet noreply mit dem Hostnamen",
     "backup": "Sicherung",
     "backup_downloads": "Heruntergeladene Dateien sichern",
-    "backup_downloads_on_title": "Die Downloads sind in der Cluster-Sicherung",
     "backup_downloads_on_description": "Die Sicherung kann groß werden. Eine Wiederherstellung bringt die Dateien mit den Torrents zurück.",
-    "backup_downloads_off_title": "Die Downloads bleiben außerhalb der Cluster-Sicherung",
     "backup_downloads_off_description": "Die Sicherung enthält die Einstellungen und die Torrent-Liste. Führen Sie nach einer Wiederherstellung Erneut prüfen auf den Torrents aus, dann werden sie erneut heruntergeladen.",
     "no_route_description": "Diese Instanz wurde geklont oder wiederhergestellt. Ändern Sie den Hostnamen und speichern Sie, damit sie nicht die Route der Quellinstanz übernimmt."
+  },
+  "rsync": {
+    "title": "Rsync",
+    "description": "Holen Sie die heruntergeladenen Dateien mit rsync über SSH von einem anderen Server ab. Fügen Sie die öffentlichen Schlüssel hinzu, die sich verbinden dürfen. Sie können die Dateien nur lesen.",
+    "ssh_authorized_keys": "Autorisierte SSH-Schlüssel",
+    "ssh_authorized_keys_helper": "Ein öffentlicher Schlüssel pro Zeile",
+    "ssh_key_invalid": "Der Schlüssel ist kein gültiger öffentlicher SSH-Schlüssel",
+    "ssh_port": "SSH-Port",
+    "ssh_port_helper": "Auf diesem Knoten geöffnet. Leiten Sie ihn auf Ihrem Router weiter, um rsync von außen zu erreichen.",
+    "command": "Befehl für Ihren Server",
+    "configure_host_first": "Legen Sie den Hostnamen in den Einstellungen fest, bevor Sie rsync verwenden.",
+    "no_route_description": "Diese Instanz hat noch keine Web-Route, wie nach einem Klonen oder einer Wiederherstellung. Speichern Sie zuerst den Hostnamen in den Einstellungen und fügen Sie dann die Schlüssel hinzu.",
+    "go_to_settings": "Zu den Einstellungen"
   },
   "about": {
     "title": "Über"
