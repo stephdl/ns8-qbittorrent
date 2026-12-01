@@ -155,7 +155,7 @@
               :label="$t('settings.torrent_port')"
               :value="String(torrentPort)"
               :helper-text="$t('settings.torrent_port_helper')"
-              readonly
+              disabled
               class="mg-bottom maxwidth"
             />
 
