@@ -29,6 +29,13 @@
         <span>{{ $t("settings.title") }}</span>
       </cv-side-nav-link>
       <cv-side-nav-link
+        @click="goToAppPage(instanceName, 'rsync')"
+        :class="{ 'current-page': isLinkActive('rsync') }"
+      >
+        <template v-slot:nav-icon><Download20 /></template>
+        <span>{{ $t("rsync.title") }}</span>
+      </cv-side-nav-link>
+      <cv-side-nav-link
         @click="goToAppPage(instanceName, 'about')"
         :class="{ 'current-page': isLinkActive('about') }"
       >
@@ -42,6 +49,7 @@
 <script>
 import Settings20 from "@carbon/icons-vue/es/settings/20";
 import Information20 from "@carbon/icons-vue/es/information/20";
+import Download20 from "@carbon/icons-vue/es/download/20";
 import Activity20 from "@carbon/icons-vue/es/activity/20";
 import { mapState } from "vuex";
 import { QueryParamService, UtilService } from "@nethserver/ns8-ui-lib";
@@ -52,6 +60,7 @@ export default {
     Settings20,
     Information20,
     Activity20,
+    Download20,
   },
   mixins: [QueryParamService, UtilService],
   data() {

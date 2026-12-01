@@ -34,7 +34,11 @@
     "webui": "qBittorrent WebUI",
     "file_browser": "Downloaded files",
     "file_browser_description": "Download or delete the finished files. They ask for the same user name and password as qBittorrent.",
-    "open_file_browser": "Open the files"
+    "open_file_browser": "Open the files",
+    "network": "Network",
+    "network_description": "Ports to forward on your router",
+    "torrent_port_row": "Torrent port {port} (TCP and UDP)",
+    "ssh_port_row": "SSH port {port} (TCP, for rsync)"
   },
   "settings": {
     "title": "Settings",
@@ -47,7 +51,6 @@
     "domain_already_used_in_traefik": "Domain already used in traefik",
     "web_access": "Web access",
     "admin_account": "Administrator",
-    "admin_account_info_title": "One account for qBittorrent and the files",
     "notifications": "Email notifications",
     "smarthost_disabled_title": "Email notifications disabled",
     "smarthost_disabled_description": "qBittorrent sends mails through the cluster smarthost, which is not configured. Configure it to get a mail when a download ends.",
@@ -66,14 +69,6 @@
     "qbittorrent_fqdn": "qBittorrent host name",
     "qbittorrent_fqdn_helper": "The files are under the /files path of the same host",
     "admin_account_info_description": "The same user name and password open the qBittorrent WebUI and the file page under /files.",
-    "network": "Network",
-    "torrent_port": "Torrent port",
-    "torrent_port_helper": "Given by the core, open in TCP and UDP on this node. Forward it on your router, or peers cannot reach you.",
-    "rsync": "Fetch with rsync",
-    "ssh_authorized_keys": "Authorized SSH keys",
-    "ssh_authorized_keys_helper": "One public key per line. These keys can only download the files with rsync, read-only.",
-    "ssh_key_invalid": "The key is not a valid SSH public key",
-    "rsync_command_title": "Port {port} is open on the node. From your server:",
     "mail_notify": "Mail when a download ends",
     "mail_notify_tooltip": "qBittorrent sends the mail through the cluster smarthost",
     "mail_to": "Recipient",
@@ -81,11 +76,22 @@
     "mail_from_helper": "Empty means noreply at the host name",
     "backup": "Backup",
     "backup_downloads": "Back up the downloaded files",
-    "backup_downloads_on_title": "The downloads are in the cluster backup",
     "backup_downloads_on_description": "The backup can grow large. A restore brings the files back with the torrents.",
-    "backup_downloads_off_title": "The downloads stay out of the cluster backup",
     "backup_downloads_off_description": "The backup keeps the settings and the torrent list. After a restore, run Force recheck on the torrents and they download again.",
     "no_route_description": "This instance was cloned or restored. Change the host name and save, so it does not take the route of the source instance."
+  },
+  "rsync": {
+    "title": "Rsync",
+    "description": "Fetch the downloaded files from another server with rsync over SSH. Add the public keys that may connect. They can only read the files.",
+    "ssh_authorized_keys": "Authorized SSH keys",
+    "ssh_authorized_keys_helper": "One public key per line",
+    "ssh_key_invalid": "The key is not a valid SSH public key",
+    "ssh_port": "SSH port",
+    "ssh_port_helper": "Open on this node. Forward it on your router to reach rsync from outside.",
+    "command": "Command to run from your server",
+    "configure_host_first": "Set the host name in Settings before using rsync.",
+    "no_route_description": "This instance has no web route yet, as after a clone or a restore. Save the host name in Settings first, then add the keys.",
+    "go_to_settings": "Go to Settings"
   },
   "about": {
     "title": "About"

@@ -107,6 +107,29 @@
               </div>
             </template>
           </NsInfoCard>
+          <!-- network -->
+          <NsInfoCard
+            light
+            :title="$t('status.network')"
+            :description="$t('status.network_description')"
+            :icon="Network32"
+            :loading="loading.getConfiguration"
+            :isErrorShown="error.getConfiguration"
+            :errorTitle="$t('error.cannot_retrieve_configuration')"
+            :errorDescription="error.getConfiguration"
+            class="min-height-card"
+          >
+            <template slot="content">
+              <div class="card-rows">
+                <div class="card-row">
+                  {{ $t("status.torrent_port_row", { port: torrentPort }) }}
+                </div>
+                <div class="card-row">
+                  {{ $t("status.ssh_port_row", { port: sshPort }) }}
+                </div>
+              </div>
+            </template>
+          </NsInfoCard>
           <!-- application -->
           <NsInfoCard
             light
@@ -408,6 +431,7 @@ import RestartModuleModal from "@/components/RestartModuleModal.vue";
 import Restart20 from "@carbon/icons-vue/es/restart/20";
 import Download32 from "@carbon/icons-vue/es/download/32";
 import FolderOpen32 from "@carbon/icons-vue/es/folder--open/32";
+import Network32 from "@carbon/icons-vue/es/network--3/32";
 
 export default {
   name: "Status",
@@ -431,6 +455,8 @@ export default {
       isRedirectChecked: false,
       redirectTimeout: 0,
       host: "",
+      torrentPort: 0,
+      sshPort: 0,
       status: {
         instance: "",
         services: [],
@@ -442,6 +468,7 @@ export default {
       Restart20,
       Download32,
       FolderOpen32,
+      Network32,
       isShownRestartModuleModal: false,
       imagesTablePage: [],
       imagesTableColumns: ["name", "size", "created"],
@@ -570,6 +597,8 @@ export default {
     getConfigurationCompleted(taskContext, taskResult) {
       const config = taskResult.output;
       this.host = config.host;
+      this.torrentPort = config.torrent_port;
+      this.sshPort = config.ssh_port;
       this.loading.getConfiguration = false;
     },
     i18nColumns(cols) {

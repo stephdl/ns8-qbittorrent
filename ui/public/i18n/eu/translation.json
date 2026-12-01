@@ -34,7 +34,11 @@
     "webui": "qBittorrent web interfazea",
     "file_browser": "Deskargatutako fitxategiak",
     "file_browser_description": "Deskargatu edo ezabatu amaitutako fitxategiak. qBittorrent-en erabiltzaile-izen eta pasahitz berak eskatzen dituzte.",
-    "open_file_browser": "Ireki fitxategiak"
+    "open_file_browser": "Ireki fitxategiak",
+    "network": "Sarea",
+    "network_description": "Zure bideratzailean birbideratu beharreko atakak",
+    "torrent_port_row": "Torrent ataka {port} (TCP eta UDP)",
+    "ssh_port_row": "SSH ataka {port} (TCP, rsync-erako)"
   },
   "settings": {
     "title": "Ezarpenak",
@@ -47,7 +51,6 @@
     "domain_already_used_in_traefik": "Domeinua Traefiken erabilita dago jada",
     "web_access": "Web sarbidea",
     "admin_account": "Administratzailea",
-    "admin_account_info_title": "Kontu bat qBittorrent-erako eta fitxategietarako",
     "notifications": "Posta bidezko jakinarazpenak",
     "smarthost_disabled_title": "Posta bidezko jakinarazpenak desgaituta",
     "smarthost_disabled_description": "qBittorrent-ek klusterraren smarthost bidez bidaltzen ditu mezuak, eta ez dago konfiguratuta. Konfiguratu deskarga bat amaitzean mezu bat jasotzeko.",
@@ -66,14 +69,6 @@
     "qbittorrent_fqdn": "qBittorrent ostalari-izena",
     "qbittorrent_fqdn_helper": "Fitxategiak ostalari bereko /files bidean daude",
     "admin_account_info_description": "Erabiltzaile-izen eta pasahitz berek irekitzen dituzte qBittorrent-en web interfazea eta /files azpiko fitxategien orria.",
-    "network": "Sarea",
-    "torrent_port": "Torrent ataka",
-    "torrent_port_helper": "Core-ak esleitua, TCP eta UDP bidez irekita nodo honetan. Birbideratu zure bideratzailean, bestela parekoek ezin zaituzte iritsi.",
-    "rsync": "Eskuratu rsync-ekin",
-    "ssh_authorized_keys": "Baimendutako SSH gakoak",
-    "ssh_authorized_keys_helper": "Gako publiko bat lerro bakoitzeko. Gako hauek fitxategiak rsync-ekin deskargatu besterik ezin dute egin, irakurtzeko soilik.",
-    "ssh_key_invalid": "Gakoa ez da baliozko SSH gako publikoa",
-    "rsync_command_title": "{port} ataka irekita dago nodoan. Zure zerbitzaritik:",
     "mail_notify": "Mezua deskarga bat amaitzean",
     "mail_notify_tooltip": "qBittorrent-ek klusterraren smarthost bidez bidaltzen du mezua",
     "mail_to": "Hartzailea",
@@ -81,11 +76,22 @@
     "mail_from_helper": "Hutsik badago, noreply eta ostalari-izena erabiltzen da",
     "backup": "Babeskopia",
     "backup_downloads": "Sartu deskargatutako fitxategiak babeskopian",
-    "backup_downloads_on_title": "Deskargak klusterraren babeskopian daude",
     "backup_downloads_on_description": "Babeskopia handia izan daiteke. Leheneratze batek fitxategiak torrentekin batera itzultzen ditu.",
-    "backup_downloads_off_title": "Deskargak klusterraren babeskopiatik kanpo geratzen dira",
     "backup_downloads_off_description": "Babeskopiak ezarpenak eta torrenten zerrenda gordetzen ditu. Leheneratu ondoren, exekutatu Behartu berregiaztapena torrentetan eta berriro deskargatuko dira.",
     "no_route_description": "Instantzia hau klonatu edo leheneratu egin da. Aldatu ostalari-izena eta gorde, iturburu-instantziaren bidea har ez dezan."
+  },
+  "rsync": {
+    "title": "Rsync",
+    "description": "Eskuratu deskargatutako fitxategiak beste zerbitzari batetik rsync bidez SSH gainean. Gehitu konekta daitezkeen gako publikoak. Fitxategiak irakurri baino ezin dituzte.",
+    "ssh_authorized_keys": "Baimendutako SSH gakoak",
+    "ssh_authorized_keys_helper": "Gako publiko bat lerro bakoitzeko",
+    "ssh_key_invalid": "Gakoa ez da baliozko SSH gako publikoa",
+    "ssh_port": "SSH ataka",
+    "ssh_port_helper": "Nodo honetan irekita. Birbideratu zure bideratzailean kanpotik rsync-era iristeko.",
+    "command": "Zure zerbitzaritik exekutatzeko komandoa",
+    "configure_host_first": "Ezarri ostalari-izena Ezarpenetan rsync erabili aurretik.",
+    "no_route_description": "Instantzia honek ez du oraindik web biderik, klonazio edo leheneratze baten ondoren bezala. Gorde lehenik ostalari-izena Ezarpenetan, eta gero gehitu gakoak.",
+    "go_to_settings": "Joan Ezarpenetara"
   },
   "about": {
     "title": "Honi buruz"

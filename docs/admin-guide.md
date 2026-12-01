@@ -20,10 +20,12 @@ its own host name and ports.
 ## Pages of the module
 
 **Status** shows the services, the images and the volumes. Two cards open the qBittorrent
-WebUI and the file page.
+WebUI and the file page. The **Network** card shows the ports to forward on your router.
 
-**Settings** holds the host name, Let's Encrypt, the account, the torrent port, the
-SSH keys for rsync, the mail notifications and the backup of the downloads.
+**Settings** holds the host name, Let's Encrypt, the account, the mail notifications and the
+backup of the downloads.
+
+**Rsync** holds the SSH keys allowed to fetch the downloads, and the command to run.
 
 ## Settings
 
@@ -65,7 +67,7 @@ api-cli run module/qbittorrent1/get-configuration
 ### Network
 
 The core gives the instance its ports at install, and they cannot be changed. Read them in
-Settings or in `get-configuration`. Two of them are open in the firewall of the node:
+the **Network** card of Status or in `get-configuration`. Two of them are open in the firewall of the node:
 
 - the torrent port, in TCP and UDP. Forward it on your router, or peers cannot reach you and
   the downloads stay slow;
@@ -77,8 +79,8 @@ The WebUI and the file page go through Traefik on port 443, under the host name.
 ## Fetch the downloads with rsync
 
 1. On the server that fetches, create a key if it has none: `ssh-keygen -t ed25519`.
-2. Paste its public key, the `.pub` file, in Settings under **Fetch with rsync**, and save.
-3. Run the command shown under the field, on that server:
+2. Paste its public key, the `.pub` file, on the **Rsync** page, and save.
+3. Run the command shown on that page, on that server. The copy button takes it whole:
 
 ```sh
 rsync -av -e "ssh -p 20013" myuser@torrent.example.org:/ ./downloads/
@@ -113,8 +115,12 @@ never saved.
 
 ### Restore
 
+A restored or cloned instance has no web route until you save Settings with its host name.
+Until then the Rsync page refuses to save, so the instance cannot take the route of the
+source.
+
 The restore gives back the settings, the password and the SSH keys. The instance gets new
-ports from the core: check the torrent port and the SSH port in Settings, and update your
+ports from the core: check them on the **Network** card of Status, and update your
 router and the rsync command of your servers.
 
 Without the downloads in the backup, the torrent list comes back with no files. In the WebUI,
@@ -147,7 +153,7 @@ name. When two instances share a host name on two nodes, the browser may reach t
 
 **Peers do not connect.** Forward the torrent port on the router, in TCP and UDP.
 
-**rsync says `Permission denied (publickey)`.** The key is not in Settings, or the server uses
+**rsync says `Permission denied (publickey)`.** The key is not on the Rsync page, or the server uses
 another key. Pass the right one with `ssh -i`.
 
 **rsync says `rrsync error`.** The command asks for something else than a read with rsync, like
