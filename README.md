@@ -24,7 +24,7 @@ One account, with a user name chosen at install, opens the WebUI and the file pa
 `/files/`. The file page asks for it with HTTP Basic auth, so a direct link or `curl -u` works
 without the WebUI. It lists, downloads, zips and deletes, but cannot upload or rename. A share
 link, made with `?tokengen`, opens one file without the account for three days.
-A server fetches the downloads with rsync over SSH, read-only, with a key pasted in Settings.
+A server fetches the downloads with rsync over SSH, read-only, with a key pasted on the Rsync page.
 
 ## Documentation
 
@@ -51,8 +51,9 @@ api-cli run module/qbittorrent1/configure-module --data '{"host": "torrent.examp
 Let's Encrypt needs a valid public domain name for `host`, pointing to the node. Set
 `lets_encrypt` to `true` only then, or the certificate request fails.
 
-Open `https://torrent.example.org/` and log in with the user name and password you chose. Forward the torrent port shown in
-Settings on your router, or peers cannot reach you.
+Open `https://torrent.example.org/` and log in with the user name and password you chose.
+Forward the torrent port shown on the Network card of Status on your router, or peers cannot
+reach you.
 
 The downloads are left out of the cluster backup by default. Turn on **Back up the downloaded
 files** in Settings to keep them. See the admin guide.
