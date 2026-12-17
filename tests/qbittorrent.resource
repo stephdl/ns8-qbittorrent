@@ -116,6 +116,7 @@ The CI torrent is listed
 SSH host key
     [Documentation]    The ed25519 host key that rsync clients pin in known_hosts.
     ${port} =    Module port    ssh_port
-    ${key} =    Execute Command    ssh-keyscan -t ed25519 -p ${port} 127.0.0.1 2>/dev/null | cut -d' ' -f3
+    # Skip the "# host SSH-2.0-OpenSSH_x" line: its version changes when the image updates
+    ${key} =    Execute Command    ssh-keyscan -t ed25519 -p ${port} 127.0.0.1 2>/dev/null | awk '!/^#/ {print $3}'
     Should Not Be Empty    ${key}
     RETURN    ${key}
