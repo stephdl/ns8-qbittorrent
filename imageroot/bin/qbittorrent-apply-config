@@ -18,8 +18,8 @@ import qbittorrent_module as qm
 
 CONF = "/config/qBittorrent/config/qBittorrent.conf"
 IMAGE = os.environ["QBITTORRENT_NOX_IMAGE"]
-# pasta maps the node loopback to this address inside the pod
-NODE_FROM_POD = "10.0.2.2"
+# Core resolves this name to the node VPN IP, Podman copies it from the node /etc/hosts
+NODE_FROM_POD = "cluster-localnode"
 SMTP_ENCRYPTION = {"starttls": "STARTTLS", "tls": "SMTPS"}
 
 
