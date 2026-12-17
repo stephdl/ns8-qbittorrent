@@ -38,8 +38,9 @@ pod, `write-ports-env` writes them to the runtime file `%t/qbittorrent-ports.env
 units read. The torrent port cannot be changed: a port picked by hand would not be reserved
 with the core, which could later give it to another module.
 
-The pod uses the pasta network with `--map-host-loopback`: the node loopback is `10.0.2.2`
-inside the pod, so qBittorrent reaches a smarthost on the node.
+The pod uses the default network of rootless Podman, pasta. A smarthost on the node, such as the
+local mail module, is reached at the name `cluster-localnode`. The core resolves it to the node VPN
+IP in `/etc/hosts`, and Podman copies that file into the pod.
 
 ## Components
 
