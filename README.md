@@ -70,6 +70,16 @@ files** in Settings to keep them. See the admin guide.
 
 ## Testing
 
+The unit tests of the Python library of the module run in containers, with only podman:
+
+```sh
+tests/unit/run.sh
+```
+
+They run on Python 3.11 and 3.13, the versions of the NS8 core, and cover the checks that protect
+the file access: SSH keys, the file page account, the backup exclude list and the user name. The
+CI runs them before the image build.
+
 The Robot Framework tests in [tests/](tests/) run on a NS8 node, one file per topic, in one of
 two scenarios:
 
