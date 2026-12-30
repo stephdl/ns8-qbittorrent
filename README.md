@@ -1,5 +1,7 @@
 # ns8-qbittorrent
 
+**English** · [Français](README.fr.md) · [Español](README.es.md) · [Italiano](README.it.md) · [Deutsch](README.de.md)
+
 A [qBittorrent](https://www.qbittorrent.org) client for [NethServer 8](https://github.com/NethServer/ns8-core).
 Add torrents in the qBittorrent WebUI, then take the finished files from a web page or fetch
 them from another server with rsync. qBittorrent can send a mail through the cluster
@@ -80,7 +82,7 @@ They run on Python 3.11 and 3.13, the versions of the NS8 core, and cover the ch
 the file access: SSH keys, the file page account, the backup exclude list and the user name. The
 CI runs them before the image build.
 
-The Robot Framework tests in [tests/](tests/) run on a NS8 node, one file per topic, in one of
+The Robot Framework tests in [tests/](tests/) run on an NS8 node, one file per topic, in one of
 two scenarios:
 
 - `install` installs the image under test on a clean node.
@@ -105,3 +107,9 @@ one scenario by hand, pass `-v SCENARIO:update` to Robot.
 ```sh
 ./test-module.sh <leader address> ghcr.io/stephdl/qbittorrent:latest
 ```
+
+## Translations
+
+The UI is translated into English, French, Italian, German, Spanish, Portuguese and Basque, in
+`ui/public/i18n/<lang>/translation.json`. This README and the pages of `docs/` are translated
+into French, Spanish, Italian and German, in `README.<lang>.md` and `docs/<lang>/`.

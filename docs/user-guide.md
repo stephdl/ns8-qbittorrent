@@ -1,5 +1,7 @@
 # User guide
 
+**English** · [Français](fr/user-guide.md) · [Español](es/user-guide.md) · [Italiano](it/user-guide.md) · [Deutsch](de/user-guide.md)
+
 This guide is for the person who downloads with qBittorrent. Your administrator gives you
 the address, like `https://torrent.example.org/`, the user name and the password.
 
