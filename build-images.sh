@@ -17,7 +17,7 @@ reponame="qbittorrent"
 # Node.js 25+ no longer ships Corepack, install it from npm
 # renovate: datasource=npm packageName=corepack
 corepack_version=0.37.0
-qbittorrent_image="docker.io/qbittorrentofficial/qbittorrent-nox:5.3.1-1"
+qbittorrent_image="docker.io/qbittorrentofficial/qbittorrent-nox:5.3.2-1"
 dufs_image="docker.io/sigoden/dufs:v0.47.0"
 
 # Show the qBittorrent version in the About page, restore the template on exit
